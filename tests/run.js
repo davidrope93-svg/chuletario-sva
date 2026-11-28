@@ -62,6 +62,10 @@ t("cada calculadora corresponde a un tema de Calculadoras", () => {
   const bad = Object.keys(X.CALCS).filter(k => !TOPIC_KEYS.has(k));
   eq(bad.length, 0, "calculadoras huérfanas: " + bad.join(", "));
 });
+t("todos los temas del índice tienen contenido", () => {
+  const vacios = [...TOPIC_KEYS].filter(k => !(k.startsWith("calculadoras|") ? X.CALCS[k] : X.CHAPTERS[k]));
+  eq(vacios.length, 0, "sin contenido: " + vacios.join(", "));
+});
 t("al menos 190 capítulos y 42 calculadoras", () => {
   yes(Object.keys(X.CHAPTERS).length >= 190, "capítulos: " + Object.keys(X.CHAPTERS).length);
   yes(Object.keys(X.CALCS).length >= 42, "calculadoras: " + Object.keys(X.CALCS).length);
