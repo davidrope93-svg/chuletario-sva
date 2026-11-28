@@ -13,19 +13,20 @@ function eq(a, b, msg){ if (a !== b) throw new Error((msg || "") + " → esperad
 function yes(c, msg){ if (!c) throw new Error(msg || "falso"); }
 
 /* ---------- carga de datos (mismo orden que build.py, sin el motor) ---------- */
-const DATA = ["format.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_calcs.js", "data_chapters.js"];
+const DATA = ["format.js", "logic.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_calcs.js", "data_chapters.js"];
 const engine = read("engine.js");
 const pick = re => { const m = engine.match(re); if (!m) throw new Error("no encuentro en engine.js: " + re); return m[0]; };
 const helpers = [
   pick(/const strip = [^\n]+/), pick(/const norm = [^\n]+/), pick(/const slug = [^\n]+/),
-  pick(/const FIXED_IDS = [^\n]+/), pick(/const DU = [^\n]+/), pick(/const dname = [^\n]+/),
+  pick(/const FIXED_IDS = [^\n]+/), pick(/const dname = [^\n]+/),
   'const topicId = (sec, t) => FIXED_IDS[sec + "|" + t] || (PREFIX[sec] + "-" + slug(t));'
 ].join("\n");
 const ctx = {console, Math, JSON, String, Number, Object, Array, Set, Map};
 vm.createContext(ctx);
 vm.runInContext("var KG = 80;\n" + DATA.map(read).join("\n") + "\n" + helpers + `
 ;this.X = {SECTIONS, TOPICS, TYPES, CODES, CHAPTERS, CALCS, DRUGS, FICHAS, HEMS, SYN, ALIAS, DU, FIXED_IDS,
-  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; }};`, ctx, {filename: "datos"});
+  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
+  mixConc, fmtDose, kgStale, KG_STALE_H, reviewState, parseES, isoDay, esDay, sanitizeHTML, textToHTML, parsePrivate, privToSection, PRIV_TEMPLATE};`, ctx, {filename: "datos"});
 const X = ctx.X;
 
 /* ---------- ítems, igual que el motor ---------- */
@@ -165,8 +166,11 @@ t("las líneas de dosis se pintan con todos los pesos", () => {
 
 /* ---------- cálculos de perfusión (misma fórmula que la pestaña Calcular) ---------- */
 function mlh(f, i, dose, kg){
-  const p = f.perf[i], conc = p.amt * (p.u === "mg" ? 1000 : 1) / p.vol;
+  const p = f.perf[i], conc = X.mixConc(p.amt, p.u, p.vol);
   return X.DU[p.du][1](dose, kg) / conc;
+}
+function doseAt(f, i, rate, kg){
+  const p = f.perf[i]; return X.DU[p.du][2](rate * X.mixConc(p.amt, p.u, p.vol), kg);
 }
 const F = id => X.FICHAS.find(f => f.id === id);
 t("noradrenalina 5 mg/100 mL a 80 kg: 0,05 → 4,8 mL/h y 0,1 → 9,6 mL/h", () => {
@@ -176,6 +180,67 @@ t("fentanilo 750 µg/100 mL a 80 kg: 1 µg/kg/h → 10,7 mL/h", () => { eq(X.out
 t("insulina 50 UI/500 mL: 6 UI/h → 60 mL/h", () => { eq(X.out(mlh(F("insulina"), 0, 6, 80)), "60"); });
 t("amiodarona 50 mL en 20 min → 150 mL/h", () => {
   const c = F("amiodarona").carga[0]; yes(c.t.includes(20), "sin la pauta de 20 min"); eq(X.out(c.vol*60/20), "150");
+});
+
+t("al revés: noradrenalina a 9,6 mL/h con 80 kg → 0,1 µg/kg/min; insulina a 60 mL/h → 6 UI/h", () => {
+  eq(X.fmtDose(doseAt(F("noradrenalina"), 0, 9.6, 80)), "0,1"); eq(X.fmtDose(doseAt(F("insulina"), 0, 60, 80)), "6");
+  eq(X.fmtDose(doseAt(F("noradrenalina"), 0, 4.8, 80)), "0,05");
+});
+t("al revés deshace exactamente el cálculo directo en todas las perfusiones", () => {
+  X.FICHAS.forEach(f => (f.perf || []).forEach((p, i) => [3, 25, 80, 120].forEach(kg => p.pts.forEach(d => {
+    const back = doseAt(f, i, mlh(f, i, d, kg), kg);
+    yes(Math.abs(back - d) < 1e-9 * Math.max(1, d), f.id + " " + d + " @" + kg + " kg → " + back);
+  }))));
+});
+t("formato de dosis con tres cifras útiles", () => {
+  eq(X.fmtDose(0.048), "0,048"); eq(X.fmtDose(0.35), "0,35"); eq(X.fmtDose(4.83), "4,8"); eq(X.fmtDose(12.4), "12"); eq(X.fmtDose(NaN), "—");
+});
+
+/* ---------- peso que caduca ---------- */
+t("el peso caduca a las " + 3 + " h y si nunca se ha puesto", () => {
+  const h = 3600e3, now = 1e12;
+  yes(X.kgStale(0, now), "sin marca de tiempo"); yes(!X.kgStale(now - 2.9*h, now), "2,9 h"); yes(X.kgStale(now - 3.1*h, now), "3,1 h");
+});
+
+/* ---------- revisión ---------- */
+t("estado de revisión: pendiente, revisado y cambiado después", () => {
+  eq(X.reviewState("21/11/2026", undefined), "pend");
+  eq(X.reviewState("21/11/2026", "2026-11-28"), "ok");
+  eq(X.reviewState("28/11/2026", "2026-11-28"), "ok");
+  eq(X.reviewState("29/11/2026", "2026-11-28"), "changed");
+  eq(X.reviewState("", "2026-11-28"), "ok");
+  eq(X.esDay("2026-11-05"), "5/11/2026");
+});
+t("todos los capítulos tienen fecha de revisión válida (upd)", () => {
+  const bad = Object.entries(X.CHAPTERS).filter(([, ch]) => !X.parseES(ch.upd)).map(([k, ch]) => k + " «" + ch.upd + "»");
+  eq(bad.length, 0, bad.slice(0, 6).join(", "));
+});
+
+/* ---------- sección SUC privada ---------- */
+t("saneado del HTML importado", () => {
+  const s = X.sanitizeHTML('<p onclick="x()">a</p><script>alert(1)</script><img src="javascript:alert(1)"><a href=\'javascript:alert("x")\'>b</a><iframe src="//x"></iframe><b>ok</b><link rel="stylesheet" href="x.css">');
+  yes(!/script|onclick|iframe|<link|javascript:/i.test(s), s); yes(s.includes("<b>ok</b>") && s.includes("<p>a</p>"), s);
+});
+t("texto plano a HTML: listas, párrafos y teléfonos tocables", () => {
+  const h = X.textToHTML("Hola <b>\nsegunda\n\n- uno\n- dos 91 562 04 20");
+  eq(h, '<p>Hola &lt;b&gt;<br>segunda</p><ul><li>uno</li><li>dos <a href="tel:915620420">91 562 04 20</a></li></ul>');
+});
+t("la plantilla se carga y crea su sección", () => {
+  const P = X.parsePrivate(JSON.stringify(X.PRIV_TEMPLATE)), S2 = X.privToSection(P);
+  eq(P.temas.length, 2); eq(S2.section.id, "suc"); eq(Object.keys(S2.chapters).length, 2);
+  yes(S2.topics.every(g => g[2].every(x => /@\d+$/.test(x))), "cada tema lleva su tipo");
+  const ids = new Set(); S2.topics.forEach(g => g[2].forEach(x => ids.add(X.topicId("suc", x.split("@")[0]))));
+  yes([...ids].every(id => id.startsWith("suc-")), [...ids].join(","));
+});
+t("archivos privados mal hechos dan un motivo claro", () => {
+  const err = txt => { try { X.parsePrivate(txt); return "sin error"; } catch (e){ return e.message; } };
+  yes(/JSON/.test(err("{mal")), err("{mal"));
+  yes(/app/.test(err(JSON.stringify({temas:[]}))), "sin app");
+  yes(/temas/.test(err(JSON.stringify({app:"chuletario-sva-privado", temas:[]}))), "sin temas");
+  yes(/tipo/.test(err(JSON.stringify({app:"chuletario-sva-privado", temas:[{titulo:"A", tipo:20, bloques:[{texto:"x"}]}]}))), "tipo fuera de rango");
+  yes(/texto|html/.test(err(JSON.stringify({app:"chuletario-sva-privado", temas:[{titulo:"A", bloques:[{titulo:"x"}]}]}))), "bloque vacío");
+  const P = X.parsePrivate(JSON.stringify({app:"chuletario-sva-privado", temas:[{titulo:"A@b", bloques:[{texto:"x"}]}, {titulo:"A b", bloques:[{texto:"y"}]}]}));
+  eq(P.temas.map(x => x.t).join("|"), "A b|A b (2)");
 });
 
 /* ---------- construcción ---------- */

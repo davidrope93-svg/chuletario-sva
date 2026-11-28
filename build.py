@@ -3,7 +3,7 @@
 import pathlib, hashlib
 R = pathlib.Path(__file__).parent; S = R / "src"
 css = (S/"style.css").read_text().replace("/*@FONTS@*/", (S/"fonts.css").read_text()) + "\n" + (S/"style_extra.css").read_text()
-order = ["format.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_calcs.js", "data_chapters.js", "engine.js"]
+order = ["format.js", "logic.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_calcs.js", "data_chapters.js", "engine.js"]
 js = "\n".join((S/f).read_text() for f in order)
 html = (S/"shell.html").read_text().replace("/*@CSS@*/", css).replace("/*@JS@*/", js)
 (R/"index.html").write_text(html)
