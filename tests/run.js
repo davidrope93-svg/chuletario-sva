@@ -13,7 +13,7 @@ function eq(a, b, msg){ if (a !== b) throw new Error((msg || "") + " → esperad
 function yes(c, msg){ if (!c) throw new Error(msg || "falso"); }
 
 /* ---------- carga de datos (mismo orden que build.py, sin el motor) ---------- */
-const DATA = ["format.js", "logic.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_calcs.js", "data_chapters.js"];
+const DATA = ["format.js", "logic.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_ficha_txt.js", "data_calcs.js", "data_chapters.js"];
 const engine = read("engine.js");
 const pick = re => { const m = engine.match(re); if (!m) throw new Error("no encuentro en engine.js: " + re); return m[0]; };
 const helpers = [
@@ -25,7 +25,7 @@ const ctx = {console, Math, JSON, String, Number, Object, Array, Set, Map};
 vm.createContext(ctx);
 vm.runInContext("var KG = 80;\n" + DATA.map(read).join("\n") + "\n" + helpers + `
 ;this.X = {SECTIONS, TOPICS, TYPES, CODES, CHAPTERS, CALCS, DRUGS, FICHAS, HEMS, SYN, ALIAS, DU, FIXED_IDS,
-  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
+  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, FICHA_TXT, FICHA_FIELDS, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
   mixConc, fmtDose, kgStale, HT, HT_NEXT, RITMOS, pcrNew, pcrJoin, pcrNext, pcrSummary, amioMg, KG_STALE_H, reviewState, parseES, isoDay, esDay, sanitizeHTML, textToHTML, parsePrivate, privToSection, PRIV_TEMPLATE};`, ctx, {filename: "datos"});
 const X = ctx.X;
 
@@ -166,6 +166,26 @@ t("las líneas de dosis se pintan con todos los pesos", () => {
   }
   X.setKG(80);
   eq(bad.length, 0, bad.slice(0, 8).join(", "));
+});
+
+t("pestaña Ficha: las 46 fichas, con todos los campos en texto y su fuente", () => {
+  const ids = X.FICHAS.map(f => f.id), keys = Object.keys(X.FICHA_TXT);
+  eq(keys.filter(k => !ids.includes(k)).length, 0, "claves que no son fichas");
+  eq(ids.filter(i => !keys.includes(i)).join(","), "", "fichas sin texto");
+  const bad = [];
+  keys.forEach(k => { const x = X.FICHA_TXT[k];
+    X.FICHA_FIELDS.forEach(([f]) => { if (typeof x[f] !== "string" || /undefined|NaN/.test(x[f])) bad.push(k + "." + f); });
+    if (!x.src || x.src.length < 20) bad.push(k + ".src");
+    (x.pres || []).forEach(p => { if (!(Array.isArray(p) && p.length === 4)) bad.push(k + ".pres"); });
+    checkLinks(Object.values(x).filter(v => typeof v === "string").join(" "), "ficha " + k);
+  });
+  eq(bad.length, 0, bad.join(", "));
+});
+t("las presentaciones nuevas no cambian la de por defecto de tu hoja", () => {
+  const bad = [];
+  X.FICHAS.forEach(f => { const x = X.FICHA_TXT[f.id]; if (!x || !x.pres || !f.pres || !f.pres[0]) return;
+    if (f.pres[0][1] != null && !x.pres.some(p => p[1] === f.pres[0][1])) bad.push(f.id + " (" + f.pres[0][1] + ")"); });
+  eq(bad.length, 0, "la concentración por defecto ya no está: " + bad.join(", "));
 });
 
 /* ---------- cálculos de perfusión (misma fórmula que la pestaña Calcular) ---------- */

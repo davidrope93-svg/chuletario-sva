@@ -1,5 +1,5 @@
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.18, 28/11/2026";
+const VERSION = "0.19, 28/11/2026";
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("chs_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -40,6 +40,16 @@ for (const sec of Object.keys(TOPICS)) for (const [grp, gcat, list] of TOPICS[se
 const dname = d => strip(d.n).replace(/\s*\*$/, "");
 const ENTRY2FICHA = {};
 FICHAS.forEach(f => {
+  /* pestaña Ficha (src/data_ficha_txt.js). Las presentaciones nuevas no cambian la de por defecto (la de tu hoja). */
+  const x = typeof FICHA_TXT !== "undefined" ? FICHA_TXT[f.id] : null;
+  if (x){
+    f.ficha = x;
+    if (x.pres && x.pres.length){
+      const c0 = f.pres && f.pres[0] ? f.pres[0][1] : null, np = x.pres.slice();
+      const i = c0 == null ? -1 : np.findIndex(p => p[1] === c0); if (i > 0) np.unshift(np.splice(i, 1)[0]);
+      f.pres = np;
+    }
+  }
   f.lines = [];
   f.usos.forEach(([c, n, pre]) => {
     const d = DRUGS.find(x => x.c === c && dname(x) === n); if (!d) return;
@@ -201,7 +211,8 @@ function drugBody(it, body){
     } else if (DRUG_TAB === "calc") drugCalc(f, P);
     else {
       const fi = f.ficha || {};
-      P.innerHTML = FICHA_FIELDS.map(([k, n]) => '<details class="sec"' + (fi[k] ? " open" : "") + "><summary>" + n + '</summary><div class="bd">' + (fi[k] || '<span class="mx">Pendiente de redactar desde tus fuentes.</span>') + "</div></details>").join("");
+      P.innerHTML = FICHA_FIELDS.map(([k, n], i) => '<details class="sec"' + (fi[k] && i < 3 ? " open" : "") + "><summary>" + n + '</summary><div class="bd">' + (fi[k] || '<span class="mx">' + (f.ficha ? "Ninguna de tus fuentes lo cubre." : "Pendiente de redactar desde tus fuentes.") + "</span>") + "</div></details>").join("") +
+        (fi.src ? '<div class="src">' + fi.src + "</div>" : "");
     }
   };
   $("#dTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; DRUG_TAB = b.dataset.t; $("#dTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); pane(); });

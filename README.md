@@ -38,6 +38,7 @@ La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.j
 | `data_hems.js` | Chuleta del Hamilton T1 (HEMS) |
 | `data_topics.js` | Tipos de paciente con el código de colores de las tarjetas, secciones e índice de temas |
 | `data_fichas.js` | Una ficha por principio activo: presentaciones, perfusiones, cargas, sinónimos y alias del buscador |
+| `data_ficha_txt.js` | Pestaña «Ficha» de los 46 fármacos (indicaciones, contraindicaciones, observaciones, compatibilidad en Y, sueros, embarazo y fuentes) y sus presentaciones. La presentación por defecto sigue siendo la de la hoja |
 | `data_calcs.js` | Calculadoras y escalas |
 | `data_chapters.js` | Capítulos con los bloques Valorar / Tratar / Monitorizar / Notas y sus fuentes |
 | `engine.js` | Motor: navegación, vistas, buscador, calculadoras de fármacos, modo PCR, ISBAR, copia de seguridad y service worker |
@@ -60,6 +61,12 @@ La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.j
 - **Actualizaciones:** la app busca versión nueva al abrirse, al volver a primer plano y cada 30 minutos. Cuando la encuentra, muestra el aviso «Actualizar».
 
 ## Historial
+- **0.19 (28/11/2026)**
+  - **Pestaña «Ficha» de los 46 fármacos**, redactada en el proyecto SVA Extrahospitalaria. Las fuentes son el TMU, IGESAN, HUGCDN, CHUIMI, la ERC y el Ranger; lo que viene de la ficha técnica de CIMA va marcado con †. Lo que no consta que lleve la USVA, marcado.
+  - **Presentaciones completas** (ampollas y viales con su cantidad), para que la calculadora diga cuántas abrir. La de por defecto sigue siendo la de la hoja.
+  - **Capítulos de Angioedema y Analgesia** actualizados: marcas de la USVA y corregido que el haloperidol sí está en la hoja.
+  - **Pestaña Dosis con fuente** donde llevaba asterisco: MgSO4 en el asma (TMU 2.1), glucagón IM (TMU 6.5) y velocidad del calcio (TMU y ERC). El tranexámico 2 g cita el memorándum del Código Politrauma.
+  - 43 pruebas de motor y 24 de navegador.
 - **0.18 (28/11/2026)**
   - Capítulos de Angioedema y de Analgesia y antieméticos, redactados en el proyecto SVA Extrahospitalaria con sus fuentes. Ya tienen contenido los 283 temas.
   - La ketamina analgésica cita el Ranger Medic Handbook 2025, p. 55, en lugar del asterisco.
