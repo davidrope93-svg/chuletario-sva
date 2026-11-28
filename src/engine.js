@@ -1,5 +1,5 @@
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.16, 28/11/2026";
+const VERSION = "0.17, 28/11/2026";
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("chs_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -133,6 +133,7 @@ function viewType(n){
 function viewSection(sid){
   if (sid === "farmacos") return viewDrugs();
   const sec = SECTIONS.find(s => s.id === sid); if (!sec) return viewHome();
+  if (sec.link){ location.replace("#" + sec.link); return; }
   setHead(sec.n, true);
   const groups = TOPICS[sid] || [];
   const openMem = store.get("open_" + sid, null);
@@ -624,50 +625,91 @@ function viewPcr(){
   setHead("Modo PCR", true);
   if (!PCR || !PCR.on){
     $("#main").innerHTML = band(1, "Modo PCR", "cronómetro · ciclos de 2 min · adrenalina · registro", "") +
-      '<div class="card small">La pantalla se queda encendida mientras está abierto. El registro se guarda solo en este móvil y lo puedes copiar para la tablet. Pautas de tu hoja: adrenalina 1 mg c/3-5 min (no desfibrilable: cuanto antes; desfibrilable: tras la 3.ª descarga); amiodarona 300 mg tras la 3.ª descarga y 150 mg tras la 5.ª.</div>' +
-      '<button class="pbtn" id="pcrStart" style="min-height:64px;font-size:20px;margin-top:6px">Empezar</button>' + (PCR && PCR.log && PCR.log.length ? '<button class="gbtn" id="pcrLast">Ver el registro anterior</button>' : "");
-    $("#pcrStart").addEventListener("click", () => {
-      try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
-      PCR = {on:true, t0:Date.now(), cyc:Date.now(), adr:null, nAdr:0, shocks:0, nAmio:0, metro:false, log:[]};
-      PCR.log.push({t:PCR.t0, txt:"Inicio de RCP"}); savePcr(); keepAwake(true); viewPcr();
+      '<button class="pbtn" id="pcrJoin" style="min-height:64px;font-size:19px">Llego a una PCR en curso<span class="bsub">Ya hay RCP básica o DEA</span></button>' +
+      '<button class="gbtn" id="pcrStart" style="min-height:58px;font-size:18px">Empezar la RCP ahora</button>' +
+      '<div id="joinBox"></div>' +
+      '<div class="card small" style="margin-top:10px">La pantalla se queda encendida mientras está abierto. El registro se guarda solo en este móvil; lo puedes copiar o pasar a la ISBAR. Pautas de tu hoja: adrenalina 1 mg c/3-5 min (no desfibrilable: cuanto antes; desfibrilable: tras la 3.ª descarga); amiodarona 300 mg tras la 3.ª descarga y 150 mg tras la 5.ª.</div>' +
+      (PCR && PCR.log && PCR.log.length ? '<button class="gbtn" id="pcrLast">Ver el registro anterior</button>' : "");
+    const audio = () => { try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} };
+    $("#pcrStart").addEventListener("click", () => { audio(); PCR = pcrNew(Date.now()); savePcr(); keepAwake(true); viewPcr(); });
+    $("#pcrJoin").addEventListener("click", () => {
+      audio();
+      $("#joinBox").innerHTML = `<div class="card" id="joinCard">
+<div class="fl">¿Cuánto lleva la RCP? (min)</div><div class="qk" id="jMinQ">${[5,10,15,20,30].map(m => '<button data-m="' + m + '">' + m + "</button>").join("")}</div>
+<input id="jMin" type="number" inputmode="numeric" placeholder="minutos aproximados" class="pcrin">
+<div class="fl" style="margin-top:12px">Descargas del DEA antes de llegar</div><div class="stp"><button data-d="-1" data-s="jDea">−</button><b id="jDea">0</b><button data-d="1" data-s="jDea">+</button></div>
+<div class="fl" style="margin-top:12px">Último análisis del DEA</div><div class="seg" id="jRit"><button data-r="d">Descarga recomendada</button><button data-r="nd">No recomendada</button><button data-r="" class="on">No lo sé</button></div>
+<div class="fl" style="margin-top:12px">Adrenalina ya puesta (mg)</div><div class="stp"><button data-d="-1" data-s="jAdr">−</button><b id="jAdr">0</b><button data-d="1" data-s="jAdr">+</button></div>
+<div id="jAdrMinBox" hidden><input id="jAdrMin" type="number" inputmode="numeric" placeholder="la última, hace ¿cuántos min?" class="pcrin" style="margin-top:8px"></div>
+<button class="pbtn" id="jGo" style="margin-top:14px;min-height:58px">Asumir la PCR</button></div>`;
+      $("#joinBox").scrollIntoView({block:"start"});
+      $("#jMinQ").addEventListener("click", e => { const b = e.target.closest("button"); if (b) $("#jMin").value = b.dataset.m; });
+      $("#joinCard").querySelectorAll(".stp button").forEach(b => b.addEventListener("click", () => {
+        const el = $("#" + b.dataset.s); el.textContent = Math.max(0, +el.textContent + (+b.dataset.d));
+        $("#jAdrMinBox").hidden = +$("#jAdr").textContent === 0;
+      }));
+      $("#jRit").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("#jRit").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+      $("#jGo").addEventListener("click", () => {
+        const r = $("#jRit .on");
+        PCR = pcrJoin({min: pv($("#jMin")) || 0, dea: +$("#jDea").textContent, ritmo: r ? r.dataset.r : "", adrN: +$("#jAdr").textContent, adrMin: $("#jAdrMin").value}, Date.now());
+        savePcr(); keepAwake(true); viewPcr(); window.scrollTo(0, 0);
+      });
     });
     const last = $("#pcrLast"); if (last) last.addEventListener("click", () => { $("#main").insertAdjacentHTML("beforeend", '<h2>Registro anterior</h2><div class="card"><pre class="logpre">' + esc(pcrText()) + "</pre></div>"); last.remove(); });
     return;
   }
+  PCR.etco2 = PCR.etco2 || []; PCR.ht = PCR.ht || {};
   keepAwake(true);
-  $("#main").innerHTML = `<div class="pcrtop"><div class="clock" id="cTot"><b>00:00</b><span>Desde el inicio</span></div><div class="clock" id="cCyc"><b>02:00</b><span>Ciclo de 2 min</span><div class="bar"><i id="cBar"></i></div></div></div>
+  $("#main").innerHTML = `<div class="pcrtop"><div class="clock" id="cTot"><b>00:00</b><span>${PCR.arr ? "RCP desde el inicio (SVB)" : "Desde el inicio"}</span></div><div class="clock" id="cCyc"><b>02:00</b><span>Ciclo de 2 min</span><div class="bar"><i id="cBar"></i></div></div></div>
 <div class="clock wide" id="cAdr"><b>—</b><span id="cAdrS">Sin adrenalina todavía</span></div>
+<div class="card now" id="pcrNow"></div>
 <div class="pbtns">
  <button data-a="adr" class="k1 kfill">Adrenalina 1 mg</button>
  <button data-a="shock" class="k2 kfill">Descarga</button>
  <button data-a="amio">Amiodarona</button>
  <button data-a="cyc">Nuevo ciclo</button>
- <button data-a="nd">Ritmo no desfibrilable</button>
- <button data-a="d">Ritmo desfibrilable</button>
- <button data-a="air">Vía aérea avanzada</button>
- <button data-a="io">Acceso IV/IO</button>
+</div>
+<div class="rit"><button data-a="fv">FV/TVSP</button><button data-a="aesp">AESP</button><button data-a="asis">Asistolia</button></div>
+<div class="pbtns">
+ <button data-a="air" id="bAir">Vía aérea avanzada</button>
+ <button data-a="io" id="bIv">Acceso IV/IO</button>
  <button data-a="rce" class="k7 kfill">RCE</button>
  <button data-a="metro" id="metroBtn">Metrónomo 110</button>
 </div>
+<div class="grid" style="margin-top:10px;grid-template-columns:1fr auto"><input id="etIn" class="pcrin" type="number" inputmode="numeric" placeholder="ETCO2 (mmHg)"><button class="gbtn" id="etBtn" style="margin:0">Anotar ETCO2</button></div>
+<div class="small" id="etLast" style="margin:4px 2px 0"></div>
+<h2>H y T <small id="htSum"></small></h2><div class="htgrid" id="htGrid"></div><div id="htLinks"></div>
 <div class="grid" style="margin-top:10px;grid-template-columns:1fr auto"><input id="pcrNote" class="pcrin" placeholder="Nota libre (causa, fármaco, decisión…)"><button class="gbtn" id="pcrNoteBtn" style="margin:0">Anotar</button></div>
 <h2>Registro <small id="pcrSum"></small></h2><div class="list" id="pcrLog"></div>
-<div class="btns" style="margin-top:10px"><button class="pbtn" id="pcrCopy">Copiar registro</button><button class="gbtn" id="pcrEnd">Terminar</button></div><div class="saved" id="pcrMsg"></div>`;
-  $("#main").querySelector(".pbtns").addEventListener("click", e => {
+<div class="btns" style="margin-top:10px"><button class="pbtn" id="pcrIsbar">Pasar a la ISBAR</button><button class="gbtn" id="pcrCopy">Copiar registro</button></div>
+<button class="gbtn" id="pcrEnd">Terminar</button><div class="saved" id="pcrMsg"></div>`;
+  $("#main").querySelectorAll(".pbtns, .rit").forEach(box => box.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return; const a = b.dataset.a;
     try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); }catch(er){}
     if (a === "adr"){ PCR.nAdr++; PCR.adr = Date.now(); pcrLog("Adrenalina 1 mg IV/IO (" + PCR.nAdr + ".ª)"); }
     else if (a === "shock"){ PCR.shocks++; PCR.cyc = Date.now(); pcrLog("Descarga " + PCR.shocks + (PCR.shocks === 3 ? " · toca adrenalina y amiodarona 300 mg" : PCR.shocks === 5 ? " · toca amiodarona 150 mg" : "")); }
     else if (a === "amio"){ PCR.nAmio++; pcrLog("Amiodarona " + (PCR.nAmio === 1 ? "300" : "150") + " mg IV/IO"); }
     else if (a === "cyc"){ PCR.cyc = Date.now(); pcrLog("Nuevo ciclo: análisis del ritmo"); }
-    else if (a === "nd") pcrLog("Ritmo no desfibrilable");
-    else if (a === "d") pcrLog("Ritmo desfibrilable");
-    else if (a === "air") pcrLog("Vía aérea avanzada");
-    else if (a === "io") pcrLog("Acceso vascular IV/IO");
-    else if (a === "rce") pcrLog("RCE");
+    else if (RITMOS[a]){ PCR.ritmo = RITMOS[a][1]; PCR.rk = a; if (!PCR.first) PCR.first = PCR.ritmo; pcrLog("Ritmo: " + RITMOS[a][0] + (PCR.ritmo === "d" ? " (desfibrilable)" : " (no desfibrilable)")); }
+    else if (a === "air"){ PCR.air = true; pcrLog("Vía aérea avanzada"); }
+    else if (a === "io"){ PCR.iv = true; pcrLog("Acceso vascular IV/IO"); }
+    else if (a === "rce"){ PCR.rce = Date.now(); pcrLog("RCE"); }
     else if (a === "metro"){ PCR.metro = !PCR.metro; savePcr(); startMetro(); drawPcr(); }
+  }));
+  $("#etBtn").addEventListener("click", () => { const v = pv($("#etIn")); if (v >= 0 && v < 200){ PCR.etco2.push({t:Date.now(), v}); pcrLog("ETCO2 " + num(v) + " mmHg"); $("#etIn").value = ""; } });
+  $("#etIn").addEventListener("keydown", e => { if (e.key === "Enter") $("#etBtn").click(); });
+  $("#htGrid").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; const h = HT.find(x => x[0] === b.dataset.h);
+    const nx = HT_NEXT[PCR.ht[h[0]]]; if (nx) PCR.ht[h[0]] = nx; else delete PCR.ht[h[0]];
+    pcrLog("H y T · " + h[1] + ": " + (nx === "no" ? "descartada" : nx === "si" ? "sospecha" : "sin valorar"));
   });
   $("#pcrNoteBtn").addEventListener("click", () => { const v = $("#pcrNote").value.trim(); if (v){ pcrLog(v); $("#pcrNote").value = ""; } });
   $("#pcrCopy").addEventListener("click", () => copyText(pcrText(), $("#pcrMsg")));
+  $("#pcrIsbar").addEventListener("click", () => {
+    const S = pcrSummary(PCR, Date.now(), t => clock(t).slice(0, 5)), I = store.get("isbar", {}) || {};
+    I.s = (I.s && I.s.trim() ? I.s.trim() + "\n" : "") + S.s; I.a = (I.a && I.a.trim() ? I.a.trim() + "\n" : "") + S.a;
+    store.set("isbar", I); go("i-pat-transferencia-isbar");
+  });
   $("#pcrEnd").addEventListener("click", () => {
     const b = $("#pcrEnd");
     if (b.dataset.sure){ pcrLog("Fin del registro"); PCR.on = false; savePcr(); keepAwake(false); stopPcrTick(); viewPcr(); }
@@ -685,6 +727,8 @@ function tickPcr(){
   $("#cBar").style.width = Math.min(100, (now - PCR.cyc)/1200) + "%";
   $("#cCyc").classList.toggle("alarm", left <= 0);
   if (left <= 0 && now - lastAlert > 5000){ lastAlert = now; beep(880, 0.25); try{ navigator.vibrate && navigator.vibrate(300); }catch(e){} }
+  const nx = pcrNext(PCR, now), nh = nx.length ? "<b>Ahora toca</b><ul>" + nx.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "<b>Ahora toca</b><p>RCP de calidad y siguiente análisis al acabar el ciclo.</p>";
+  if ($("#pcrNow").dataset.h !== nh){ $("#pcrNow").innerHTML = nh; $("#pcrNow").dataset.h = nh; }
   if (PCR.adr){
     const s = now - PCR.adr; $("#cAdr b").textContent = fmtT(s);
     $("#cAdrS").textContent = "Desde la última adrenalina (" + PCR.nAdr + ")" + (s >= 300000 ? " · pasan de 5 min" : s >= 180000 ? " · ya toca (3-5 min)" : "");
@@ -700,10 +744,21 @@ function drawPcr(){
   if (!$("#pcrLog")) return;
   $("#pcrLog").innerHTML = PCR.log.slice().reverse().map(e => '<div class="row"><span><b>' + clock(e.t) + '</b> <span class="mx">+' + fmtT(e.t - PCR.t0) + "</span><span class=\"sub\" style=\"color:var(--tx);font-size:16px\">" + esc(e.txt) + "</span></span></div>").join("");
   $("#pcrSum").textContent = "adrenalina " + PCR.nAdr + " · descargas " + PCR.shocks + " · amiodarona " + PCR.nAmio;
+  if ($("#htGrid")){
+    $("#htGrid").innerHTML = HT.map(h => { const s = PCR.ht[h[0]]; return '<button data-h="' + h[0] + '" class="' + (s || "") + '">' + h[1] + "<em>" + (s === "no" ? "descartada" : s === "si" ? "sospecha" : "sin valorar") + "</em></button>"; }).join("");
+    const sus = HT.filter(h => PCR.ht[h[0]] === "si");
+    $("#htLinks").innerHTML = sus.length ? '<div class="small" style="margin:8px 2px 4px">Para lo que sospechas:</div>' + listHTML(sus.flatMap(h => h[2]).map(id => BYID[id]).filter(Boolean), i => SECNAME[i.s], true) : "";
+    const n = HT.filter(h => PCR.ht[h[0]]).length; $("#htSum").textContent = n + " de " + HT.length + " valoradas";
+    const e = PCR.etco2; $("#etLast").textContent = e.length ? "ETCO2: " + e.slice(-4).map(x => num(x.v) + " (" + clock(x.t).slice(0, 5) + ")").join(" → ") + " mmHg" : "";
+    $("#bAir").classList.toggle("on", !!PCR.air); $("#bIv").classList.toggle("on", !!PCR.iv);
+    $("#main").querySelectorAll(".rit button").forEach(b => b.classList.toggle("on", b.dataset.a === PCR.rk));
+  }
 }
 function pcrText(){
   if (!PCR) return "";
-  return PCR.log.map(e => clock(e.t).slice(0, 5) + " (+" + fmtT(e.t - PCR.t0) + ") " + e.txt).join("\n") + "\nResumen: adrenalina " + PCR.nAdr + " mg · descargas " + PCR.shocks + " · amiodarona " + (PCR.nAmio ? (PCR.nAmio === 1 ? "300" : 300 + 150*(PCR.nAmio - 1)) + " mg" : "no");
+  PCR.etco2 = PCR.etco2 || []; PCR.ht = PCR.ht || {};
+  const S = pcrSummary(PCR, Date.now(), t => clock(t).slice(0, 5));
+  return PCR.log.map(e => clock(e.t).slice(0, 5) + " (+" + fmtT(e.t - PCR.t0) + ") " + e.txt).join("\n") + "\n\nResumen: " + S.s + "\n" + S.a;
 }
 
 /* ---------- búsqueda ---------- */
