@@ -25,6 +25,7 @@ La CI «Pruebas del motor» ejecuta las pruebas y comprueba que `index.html` y `
 | Archivo de `src/` | Qué contiene |
 |---|---|
 | `format.js` | Formato de números: coma decimal, sin ceros finales, `*` (consolidado) y `†` (ficha técnica) |
+| `logic.js` | Lógica sin pantalla y probada: unidades de perfusión (directo y al revés), peso que caduca, estado de revisión, lectura y saneado de la sección SUC privada |
 | `data_drugs.js` | Hoja de fármacos de adulto (80 kg, recalculada al peso) y discrepancias |
 | `drug_render.js` | Líneas de dosis por peso, perfusiones y bandas de la tenecteplasa |
 | `data_hems.js` | Chuleta del Hamilton T1 (HEMS) |
@@ -36,9 +37,29 @@ La CI «Pruebas del motor» ejecuta las pruebas y comprueba que `index.html` y `
 
 - **Datos del usuario:** notas, favoritos, peso, tema y registro de PCR se guardan en el teléfono (`localStorage`, prefijo `chs_`) y no salen de él. No cambiar ese prefijo, porque se perderían los datos guardados.
 - **Versión publicada:** sin la sección SUC. El bloque del final de `data_chapters.js` la quita.
+- **Sección SUC privada:** cada usuario puede cargar en Ajustes su propio archivo, que se guarda solo en el dispositivo (`chs_suc`) y nunca pasa por el repositorio. Ajustes tiene una plantilla. Formato:
+  ```json
+  {"app":"chuletario-sva-privado", "nombre":"SUC", "temas":[
+    {"titulo":"Teléfonos", "grupo":"Servicio", "tipo":0, "fecha":"28/11/2026", "fuente":"Mis notas",
+     "bloques":[{"titulo":"Teléfonos", "texto":"- Línea de lista\n- Otra"}, {"titulo":"Tratar", "html":"<ol><li>…</li></ol>"}]}
+  ]}
+  ```
+  - `tipo` es el tipo de paciente, de 0 a 13.
+  - Cada bloque lleva `texto` o `html`:
+    - En `texto`, las líneas que empiezan por «- » forman una lista, una línea en blanco separa párrafos y los teléfonos se pueden tocar para llamar.
+    - El `html` se sanea: se quitan los scripts, los `on…=` y los enlaces `javascript:`.
+- **Peso:** si lleva más de 3 h sin cambiarse, el botón se pone en ámbar con «¿80 kg?». «Nuevo paciente» pide el peso y vacía la ISBAR y el registro de la PCR anterior (si la PCR sigue en curso, no se toca).
+- **Revisión:** cada capítulo y calculadora se puede marcar como «Revisado por mí» (`chs_rev`, con fecha). Si el capítulo se actualiza después (`upd` posterior a esa fecha), vuelve a salir en «Revisión».
 - **Actualizaciones:** la app busca versión nueva al abrirse, al volver a primer plano y cada 30 minutos. Cuando la encuentra, muestra el aviso «Actualizar».
 
 ## Historial
+- **0.16 (28/11/2026)**
+  - «Nuevo paciente» y aviso ámbar cuando el peso lleva más de 3 h sin tocarse. Enlace a estimar el peso por la edad.
+  - Cálculo al revés en cada fármaco: de mL/h a dosis con la mezcla de la ficha y el peso.
+  - Sección SUC privada importable, solo en el dispositivo, con plantilla, buscador y copia de seguridad.
+  - «Revisado por mí» en capítulos y calculadoras, con la página «Revisión» (primero los tiempo-dependientes) y aviso si cambian después de revisarlos.
+  - La copia de seguridad incluye las revisiones y la sección privada.
+  - 36 pruebas.
 - **0.15 (28/11/2026)**
   - Fusiona el contenido de la 0.14 con las funciones de la 0.3:
     - Código de colores de las tarjetas por tipo de paciente (0-13).

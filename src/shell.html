@@ -41,13 +41,15 @@
 
 <div class="modal" id="kgModal">
   <div class="sheet">
-    <h3>Peso del paciente</h3>
+    <h3 id="kgTitle">Peso del paciente</h3>
+    <p class="small" id="kgNote" style="margin:-4px 0 10px"></p>
     <div class="kgin">
       <button class="step" data-d="-5">−</button>
       <input id="kgIn" type="number" inputmode="decimal" min="1" max="250" step="1">
       <button class="step" data-d="5">+</button>
     </div>
     <div class="qk" id="kgQuick"></div>
+    <button class="lnk" id="kgAge" style="margin:2px 0 10px">Niño: estimar el peso por la edad ›</button>
     <button class="pbtn" id="kgOk">Aplicar</button>
     <button class="gbtn" id="kgCancel">Cancelar</button>
   </div>

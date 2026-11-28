@@ -1,5 +1,5 @@
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.15, 28/11/2026";
+const VERSION = "0.16, 28/11/2026";
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("chs_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -13,6 +13,11 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">
 const strip = h => String(h).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const slug = s => norm(s).replace(/²/g, "2").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+/* ---------- sección SUC privada: archivo propio que solo vive en este dispositivo ---------- */
+let PRIV = null;
+try{ const raw = store.get("suc", null); if (raw) PRIV = parsePrivate(JSON.stringify(raw)); }catch(e){ PRIV = null; }
+if (PRIV){ const P = privToSection(PRIV); SECTIONS.push(P.section); TOPICS.suc = P.topics; PREFIX.suc = "suc"; KIND.suc = "SUC"; Object.assign(CHAPTERS, P.chapters); }
+let REV = store.get("rev", {}) || {};
 const SECNAME = Object.fromEntries(SECTIONS.map(s => [s.id, s.n]));
 const numBox = (t, cls) => '<span class="num k' + t + (cls ? " " + cls : "") + '">' + t + "</span>";
 
@@ -67,6 +72,7 @@ function setHead(title, back){
 function render(keepScroll){
   const h = hashNow(); const y = keepScroll ? window.scrollY : (scrollMem[h] || 0);
   curHash = h; stopPcrTick();
+  if (KG_NEW && h !== "i-calc-peso-estimado-por-edad") KG_NEW = false;
   if (h === "inicio") viewHome();
   else if (h.startsWith("t-")) viewType(+h.slice(2));
   else if (h.startsWith("s-")) viewSection(h.slice(2));
@@ -76,15 +82,18 @@ function render(keepScroll){
   else if (h === "notas") viewNotes();
   else if (h === "ajustes") viewSettings();
   else if (h === "pcr") viewPcr();
+  else if (h === "revisar") viewReview();
   else viewHome();
   window.scrollTo(0, h.startsWith("i-") && !keepScroll ? 0 : y);
   headerH();
 }
 
 /* ---------- piezas de lista ---------- */
+const revOf = it => (it.ok && it.s !== "suc" && (it.k === "cap" || it.k === "calc")) ? reviewState(it.ch ? it.ch.upd : "", REV[it.id]) : null;
 function rowHTML(it, sub, showNum){
-  const fav = FAVS.includes(it.id), note = !!NOTES[it.id];
+  const fav = FAVS.includes(it.id), note = !!NOTES[it.id], rv = revOf(it);
   return '<a class="row kx k' + it.cat + (it.ok ? "" : " pend") + '" href="#i-' + it.id + '">' + (showNum ? numBox(it.cat, "sm") : "") + "<span>" + esc(it.t) + (sub ? '<span class="sub">' + esc(sub) + "</span>" : "") + '</span><span class="st">' +
+    (rv === "ok" ? '<span class="ico-r" title="Revisado por ti">✓</span>' : rv === "changed" ? '<span class="ico-c" title="Cambiado después de tu revisión">!</span>' : "") +
     (note ? '<span class="ico-n" title="Con notas">✎</span>' : "") + (fav ? '<span class="ico-f">★</span>' : "") + (it.ok ? "" : '<span class="tag">pendiente</span>') + "</span></a>";
 }
 function listHTML(items, subFn, showNum){ return '<div class="list">' + items.map(i => rowHTML(i, subFn ? subFn(i) : "", showNum)).join("") + "</div>"; }
@@ -98,16 +107,18 @@ function viewHome(){
   let h = "";
   const lastBk = store.get("lastBackup", 0), nNotes = Object.keys(NOTES).length;
   if (nNotes && Date.now() - lastBk > 30*864e5) h += '<a class="banner" href="#ajustes" style="display:block;text-decoration:none;color:inherit"><b>Haz una copia de tus notas.</b> ' + (lastBk ? "La última fue hace " + Math.floor((Date.now() - lastBk)/864e5) + " días." : "Aún no has hecho ninguna.") + "</a>";
-  h += '<a class="pcrbtn" href="#pcr"><span class="num k1">1</span><span><b>Modo PCR</b><span class="sub">Cronómetro, ciclos, adrenalina y registro</span></span></a>';
+  h += '<div class="startrow"><button class="newpt" id="newPt"><b>Nuevo paciente</b><span class="sub">Peso y hoja en blanco</span></button>' +
+    '<a class="pcrbtn" href="#pcr"><span class="num k1">1</span><span><b>Modo PCR</b><span class="sub">Cronómetro, ciclos, adrenalina y registro</span></span></a></div>';
   h += '<div class="codes">' + CODES.map(id => BYID[id]).filter(Boolean).map(it => '<a class="code" href="#i-' + it.id + '">' + numBox(it.cat) + esc(it.t.replace("Codican: SCA con elevación del ST", "Codican").replace("Sepsis y shock séptico", "Sepsis").replace("PCR en el adulto", "PCR")) + "</a>").join("") + "</div>";
   h += "<h2>Por tipo de paciente</h2><div class=\"tgrid\">" + TYPES.map(t => '<a class="ttile" href="#t-' + t.n + '">' + numBox(t.n) + "<span>" + t.name + "</span></a>").join("") + "</div>";
   const rec = RECENT.map(id => BYID[id]).filter(Boolean).slice(0, 6);
   if (rec.length) h += "<h2>Recientes</h2>" + listHTML(rec, i => SECNAME[i.s], true);
-  h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a></div><div class="tiles">';
+  h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a><a href="#revisar">Revisión</a></div><div class="tiles">';
   const cnt = s => { const its = ITEMS.filter(i => i.s === s); return its.filter(i => i.ok).length + "/" + its.length; };
   h += SECTIONS.filter(s => s.id !== "patologias").map(s => '<a class="tile" href="#' + (s.link || "s-" + s.id) + '"><div><b>' + s.n + "</b><span>" + s.d + "</span></div>" + (s.link ? "" : "<em>" + cnt(s.id) + "</em>") + "</a>").join("");
   h += '</div><div class="foot">Chuletario SVA v' + VERSION + "</div>";
   $("#main").innerHTML = h;
+  $("#newPt").addEventListener("click", () => openKg(true));
 }
 function viewType(n){
   const t = TYPES.find(x => x.n === n); if (!t) return viewHome();
@@ -195,7 +206,6 @@ function drugBody(it, body){
   $("#dTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; DRUG_TAB = b.dataset.t; $("#dTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); pane(); });
   pane();
 }
-const DU = {ugkgmin:["µg/kg/min", (d, kg) => d*kg*60], ugkgh:["µg/kg/h", (d, kg) => d*kg], mgkgh:["mg/kg/h", (d, kg) => d*kg*1000], ugmin:["µg/min", d => d*60], mgh:["mg/h", d => d*1000], uih:["UI/h", d => d]};
 function drugCalc(f, P){
   const pres = (f.pres || []).filter(p => p[1]);
   let h = "";
@@ -209,7 +219,8 @@ function drugCalc(f, P){
       '<div class="grid" style="margin-top:8px"><label class="f">Fármaco en la mezcla (' + p.u + ')<input class="pAmt" type="number" inputmode="decimal" value="' + p.amt + '"></label><label class="f">Volumen total (mL)<input class="pVol" type="number" inputmode="decimal" value="' + p.vol + '"></label></div>' +
       '<label class="f" style="margin-top:10px">Dosis (' + dl + ')<input class="pDose" type="number" inputmode="decimal" value="' + p.pts[0] + '"></label>' +
       (two ? '<input class="pRange" type="range" min="' + p.pts[0] + '" max="' + p.pts[p.pts.length - 1] + '" step="' + (p.pts[0] < 1 ? 0.01 : p.pts[0] < 10 ? 0.5 : 5) + '" value="' + p.pts[0] + '"><div class="mx">Rango de tu hoja: ' + p.pts.map(num).join(" · ") + " " + dl + ". Puedes escribir cualquier valor.</div>" : "") +
-      '<div class="res pRes"></div></div>';
+      '<div class="res pRes"></div>' +
+      '<label class="f" style="margin-top:12px">Al revés: la bomba va a (mL/h)<input class="pRate" type="number" inputmode="decimal" placeholder="p. ej. 12"></label><div class="res pRes2"></div></div>';
   });
   (f.carga || []).forEach(c => {
     h += '<h2>Carga</h2><div class="card"><div class="dn" style="font-size:16.5px">' + c.l + "</div>" + c.t.map(t => '<div class="ln">' + c.vol + " mL en " + t + ' min → <span class="v">' + out(c.vol*60/t) + " mL/h</span></div>").join("") + "</div>";
@@ -235,16 +246,23 @@ function drugCalc(f, P){
       if (src === "range") q(".pDose").value = q(".pRange").value;
       if (src === "dose" && q(".pRange")) q(".pRange").value = q(".pDose").value;
       const amt = pv(q(".pAmt")), vol = pv(q(".pVol")), dose = pv(q(".pDose"));
-      const ui = p.u === "UI", conc = amt * (p.u === "mg" ? 1000 : 1) / vol;
+      const ui = p.u === "UI", conc = mixConc(amt, p.u, vol);
       if (!(conc > 0 && dose >= 0)){ q(".pRes").innerHTML = "Revisa mezcla y dosis."; return; }
       const ugh = DU[p.du][1](dose, KG), mlh = ugh / conc;
       const need = ui ? out(ugh) + " UI/h" : ugh >= 1000 ? out(ugh/1000) + " mg/h" : out(ugh) + " µg/h";
       q(".pRes").innerHTML = '<span class="big">' + out(mlh) + " mL/h</span><br>Concentración " + (ui ? out(conc) + " UI/mL" : conc >= 1000 ? out(conc/1000) + " mg/mL" : out(conc) + " µg/mL") + " · necesita " + need +
         "<br>Goteo sin bomba ≈ " + out(mlh/3) + " gotas/min" + (mlh > 0 ? " · la mezcla dura " + Math.floor(vol/mlh) + " h " + String(Math.round((vol/mlh % 1)*60)).padStart(2, "0") + " min" : "");
     };
-    q(".pAmt").addEventListener("input", () => run()); q(".pVol").addEventListener("input", () => run());
+    const runR = () => {
+      const amt = pv(q(".pAmt")), vol = pv(q(".pVol")), rate = pv(q(".pRate")), conc = mixConc(amt, p.u, vol);
+      if (!(rate > 0)){ q(".pRes2").innerHTML = "Escribe el ritmo y te digo qué dosis lleva con esta mezcla y " + num(KG) + " kg."; return; }
+      if (!(conc > 0)){ q(".pRes2").innerHTML = "Revisa la mezcla."; return; }
+      q(".pRes2").innerHTML = num(rate) + ' mL/h → <span class="big">' + fmtDose(DU[p.du][2](rate*conc, KG)) + " " + DU[p.du][0] + "</span>";
+    };
+    q(".pRate").addEventListener("input", runR);
+    q(".pAmt").addEventListener("input", () => { run(); runR(); }); q(".pVol").addEventListener("input", () => { run(); runR(); });
     q(".pDose").addEventListener("input", () => run("dose")); if (q(".pRange")) q(".pRange").addEventListener("input", () => run("range"));
-    run();
+    run(); runR();
   });
 }
 
@@ -256,7 +274,7 @@ function viewItem(id){
   const fav = FAVS.includes(id);
   const sub = it.s === "farmacos" ? TYPENAME[it.cat] : SECNAME[it.s] + " · " + it.groups.map(esc).join(", ");
   let html = '<div class="ihead">' + band(it.cat, esc(it.t), sub, KIND[it.s]) + '<button class="starb' + (fav ? " on" : "") + '" id="favBtn" aria-label="Favorito">' + (fav ? "★" : "☆") + "</button></div>";
-  html += '<div id="body"></div>';
+  html += '<div id="body"></div><div id="revBox"></div>';
   if (it.ch && it.ch.rel) html += "<h2>Relacionado</h2>" + listHTML(it.ch.rel.map(r => BYID[r]).filter(Boolean), i => SECNAME[i.s], true);
   html += '<h2>Mis anotaciones</h2><textarea class="notes" id="noteTA" placeholder="Escribe aquí lo tuyo: matices del servicio, dudas, casos…">' + esc(NOTES[id] || "") + '</textarea><div class="saved" id="saved"></div>';
   $("#main").innerHTML = html;
@@ -271,6 +289,7 @@ function viewItem(id){
     const on = FAVS.includes(id); $("#favBtn").classList.toggle("on", on); $("#favBtn").textContent = on ? "★" : "☆";
   });
   let tmr;
+  drawRev(it);
   $("#noteTA").addEventListener("input", e => {
     clearTimeout(tmr);
     tmr = setTimeout(() => {
@@ -278,6 +297,31 @@ function viewItem(id){
       store.set("notes", NOTES); $("#saved").textContent = "Guardado en este dispositivo."; IDX = null;
     }, 400);
   });
+}
+function drawRev(it){
+  const box = $("#revBox"), rv = revOf(it); if (!box || !rv) return;
+  const r = REV[it.id];
+  box.innerHTML = rv === "ok" ? '<div class="revbar ok"><span>✓ Revisado por ti el ' + esDay(r) + '</span><button class="lnk" id="revBtn">Quitar</button></div>'
+    : rv === "changed" ? '<div class="revbar ch"><span>Actualizado el ' + esc(it.ch.upd) + ", después de tu revisión del " + esDay(r) + '.</span><button class="pbtn" id="revBtn">Revisado de nuevo</button></div>'
+    : '<div class="revbar"><span>¿Lo has comprobado con tus fuentes?</span><button class="pbtn" id="revBtn">Marcar como revisado por mí</button></div>';
+  $("#revBtn").addEventListener("click", () => {
+    if (rv === "ok") delete REV[it.id]; else REV[it.id] = isoDay(new Date());
+    store.set("rev", REV); drawRev(it);
+  });
+}
+function viewReview(){
+  setHead("Revisión del contenido", true);
+  const all = ITEMS.filter(i => revOf(i)), st = i => revOf(i);
+  const ok = all.filter(i => st(i) === "ok"), ch = all.filter(i => st(i) === "changed");
+  const order = [1,2,3,4,5,6,7,8,9,10,11,12,13,0];
+  const pend = all.filter(i => st(i) === "pend").sort((a, b) => (CODES.includes(b.id) - CODES.includes(a.id)) || (a.k === "cap" ? 0 : 1) - (b.k === "cap" ? 0 : 1) || order.indexOf(a.cat) - order.indexOf(b.cat) || a.t.localeCompare(b.t, "es"));
+  const pct = all.length ? Math.round(ok.length*100/all.length) : 0;
+  let h = band(0, "Revisión del contenido", ok.length + " de " + all.length + " revisados por ti", "") +
+    '<div class="card small"><div class="bar"><i style="width:' + pct + '%"></i></div><p style="margin:8px 0 0">Los capítulos y calculadoras se redactaron con tus fuentes, citadas al pie de cada uno. Cuando compruebes uno, márcalo al final con «Marcar como revisado por mí». Si después se actualiza, vuelve a salir aquí. Primero los tiempo-dependientes.</p></div>';
+  if (ch.length) h += "<h2>Actualizados después de tu revisión<small>" + ch.length + "</small></h2>" + listHTML(ch, i => "Actualizado el " + i.ch.upd, true);
+  if (pend.length) h += "<h2>Pendientes<small>" + pend.length + "</small></h2>" + listHTML(pend, i => SECNAME[i.s] + (CODES.includes(i.id) ? " · tiempo-dependiente" : ""), true);
+  if (ok.length) h += "<h2>Revisados<small>" + ok.length + "</small></h2>" + listHTML(ok, i => "El " + esDay(REV[i.id]), true);
+  $("#main").innerHTML = h;
 }
 function pendHTML(){
   return '<div class="card pendcard"><b>Pendiente de redactar.</b><p class="small" style="margin:6px 0 0">Mientras tanto puedes ir escribiendo tus notas abajo; se quedan guardadas en el móvil y entran en la copia de seguridad.</p></div>';
@@ -335,6 +379,10 @@ function viewSettings(){
 <div class="btns"><button class="pbtn" id="expBtn">Exportar copia</button><button class="gbtn" id="impBtn">Importar copia</button></div>
 <input type="file" id="impFile" accept="application/json,.json" hidden>
 <div id="bkArea"></div></div>
+<h2>Sección SUC privada</h2><div class="card"><p class="small" style="margin:0 0 8px">Tus protocolos internos, teléfonos y notas del servicio, en un archivo tuyo que se guarda solo en este dispositivo: no se publica ni pasa por GitHub. ${PRIV ? "<b>Cargada: «" + esc(PRIV.nombre) + "», " + PRIV.temas.length + " temas.</b> Está en el inicio, en el buscador y en la copia de seguridad." : "Ahora no hay ninguna cargada."}</p>
+<div class="btns"><button class="pbtn" id="privImp">${PRIV ? "Sustituir" : "Cargar archivo"}</button><button class="gbtn" id="privTpl">Plantilla</button>${PRIV ? '<button class="gbtn" id="privDel">Quitar</button>' : ""}</div>
+<input type="file" id="privFile" accept="application/json,.json,.txt" hidden><div id="privArea"></div></div>
+<h2>Revisión del contenido</h2><a class="row" href="#revisar"><span>Revisados por ti<span class="sub">${ITEMS.filter(i => revOf(i) === "ok").length} de ${ITEMS.filter(i => revOf(i)).length} capítulos y calculadoras</span></span><span class="st">›</span></a>
 <h2>Código de colores</h2><div class="card"><div class="tgrid">${TYPES.map(t => '<div class="ttile" style="min-height:44px">' + numBox(t.n) + "<span>" + t.name + "</span></div>").join("")}</div>
 <p class="small" style="margin:10px 0 0">El mismo número y color que tus tarjetas. 12 y 13 son nuevos. <span class="v">Azul</span>: lo que se administra con el peso elegido. <span class="w">Rojo</span>: lo que no se hace o no se lleva. <span style="color:var(--amb);font-weight:700">Ámbar</span>: máximo alcanzado. <sup class="s">*</sup> conocimiento consolidado ausente en los documentos de origen. <sup class="s">†</sup> añadido desde ficha técnica.</p></div>
 <h2>Acerca de</h2><div class="card small">Chuletario SVA v${VERSION}. ${ok} de ${ITEMS.length} entradas redactadas. Uso personal. Cada capítulo cita sus fuentes al pie.</div>`;
@@ -346,6 +394,27 @@ function viewSettings(){
     $("#bkArea").innerHTML = '<p class="small">Elige el archivo de copia o pega su contenido aquí:</p><textarea class="json" id="impTxt"></textarea><div class="btns"><button class="gbtn" id="impPick">Elegir archivo</button><button class="pbtn" id="impGo">Restaurar</button></div><div class="saved" id="impMsg"></div>';
     $("#impPick").addEventListener("click", () => $("#impFile").click());
     $("#impGo").addEventListener("click", () => importBackup($("#impTxt").value));
+  });
+  const privMsg = m => { const el = $("#privMsg"); if (el) el.textContent = m; };
+  const privLoad = txt => {
+    try{ const P = parsePrivate(txt); store.set("suc", JSON.parse(txt)); privMsg("Cargada: " + P.temas.length + " temas. Recargando…"); setTimeout(() => location.reload(), 900); }
+    catch(e){ privMsg(e.message); }
+  };
+  $("#privImp").addEventListener("click", () => {
+    $("#privArea").innerHTML = '<p class="small">Elige el archivo o pega su contenido:</p><textarea class="json" id="privTxt"></textarea><div class="btns"><button class="gbtn" id="privPick">Elegir archivo</button><button class="pbtn" id="privGo">Cargar</button></div><div class="saved" id="privMsg"></div>';
+    $("#privPick").addEventListener("click", () => $("#privFile").click());
+    $("#privGo").addEventListener("click", () => privLoad($("#privTxt").value));
+  });
+  $("#privFile").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { if (!$("#privMsg")) $("#privImp").click(); privLoad(String(r.result)); }; r.readAsText(f); });
+  $("#privTpl").addEventListener("click", () => {
+    const txt = JSON.stringify(PRIV_TEMPLATE, null, 1);
+    $("#privArea").innerHTML = '<p class="small">Copia la plantilla, rellénala (en Notas, en Drive o pídeselo a Claude con tus protocolos) y cárgala. Cada tema lleva título, grupo, tipo de paciente (0-13), fecha, fuente y bloques con «texto» (líneas con «- » para listas) o «html».</p><textarea class="json" readonly>' + esc(txt) + '</textarea><button class="gbtn" id="tplCopy">Copiar plantilla</button><div class="saved" id="privMsg"></div>';
+    $("#tplCopy").addEventListener("click", () => copyText(txt, $("#privMsg")));
+  });
+  if ($("#privDel")) $("#privDel").addEventListener("click", e => {
+    const b = e.currentTarget;
+    if (b.dataset.sure){ store.set("suc", null); location.reload(); return; }
+    b.dataset.sure = "1"; b.textContent = "Pulsa otra vez para quitarla";
   });
   $("#impFile").addEventListener("change", e => {
     const f = e.target.files[0]; if (!f) return;
@@ -360,7 +429,7 @@ function copyText(txt, msgEl){
   });
 }
 function exportBackup(){
-  const data = {app:"chuletario-sva", v:1, fecha:new Date().toISOString(), notas:NOTES, favoritos:FAVS, peso:KG};
+  const data = {app:"chuletario-sva", v:2, fecha:new Date().toISOString(), notas:NOTES, favoritos:FAVS, peso:KG, revisados:REV, suc:store.get("suc", null)};
   const txt = JSON.stringify(data, null, 1);
   try{
     const a = document.createElement("a");
@@ -380,7 +449,10 @@ function importBackup(txt){
     const n = Object.keys(d.notas || {}).length;
     NOTES = Object.assign({}, NOTES, d.notas || {}); FAVS = [...new Set(FAVS.concat(d.favoritos || []))];
     store.set("notes", NOTES); store.set("favs", FAVS); IDX = null;
-    msg("Restauradas " + n + " notas y " + (d.favoritos || []).length + " favoritos.");
+    const nr = Object.keys(d.revisados || {}).length; if (nr){ REV = Object.assign({}, REV, d.revisados); store.set("rev", REV); }
+    let extra = "";
+    if (d.suc){ try{ parsePrivate(JSON.stringify(d.suc)); store.set("suc", d.suc); extra = " y la sección privada (recargando…)"; setTimeout(() => location.reload(), 1200); }catch(e){ extra = "; la sección privada no se pudo leer"; } }
+    msg("Restauradas " + n + " notas, " + (d.favoritos || []).length + " favoritos y " + nr + " revisiones" + extra + ".");
   }catch(e){ msg("No se puede leer: comprueba que has pegado el texto completo."); }
 }
 
@@ -667,18 +739,39 @@ $("#q").addEventListener("input", doSearch);
 $("#qx").addEventListener("click", () => { $("#q").value = ""; doSearch(); $("#q").focus(); });
 
 /* ---------- peso ---------- */
+let KG_NEW = false;
+function paintKg(){
+  const b = $("#kgBtn"), old = kgStale(store.get("kgts", 0), Date.now());
+  b.textContent = (old ? "¿" : "") + num(KG) + " kg" + (old ? "?" : "");
+  b.classList.toggle("stale", old);
+  b.title = old ? "Hace más de " + KG_STALE_H + " h que no cambias el peso: compruébalo" : "Peso del paciente";
+}
+function newPatient(){
+  store.set("isbar", {});
+  if (PCR && !PCR.on) { PCR = null; savePcr(); }
+}
 function setKg(k){
-  KG = Math.min(250, Math.max(1, Math.round(k*10)/10)); store.set("kg", KG);
-  $("#kgBtn").textContent = num(KG) + " kg"; IDX = null;
+  KG = Math.min(250, Math.max(1, Math.round(k*10)/10)); store.set("kg", KG); store.set("kgts", Date.now());
+  if (KG_NEW){ newPatient(); KG_NEW = false; }
+  paintKg(); IDX = null;
   if ($("#q").value.trim()) doSearch(); else render(true);
 }
-$("#kgBtn").addEventListener("click", () => { $("#kgIn").value = KG; $("#kgModal").classList.add("on"); setTimeout(() => $("#kgIn").select(), 50); });
+function openKg(isNew){
+  KG_NEW = !!isNew;
+  $("#kgTitle").textContent = isNew ? "Nuevo paciente" : "Peso del paciente";
+  $("#kgNote").innerHTML = isNew ? "Pon su peso. Se vacían la ISBAR y el registro de la PCR anterior" + (PCR && PCR.on ? ' <span class="w">(hay una PCR en curso: no se toca)</span>' : "") + "; tus notas no." : "";
+  $("#kgIn").value = KG; $("#kgModal").classList.add("on"); setTimeout(() => $("#kgIn").select(), 50);
+}
+$("#kgBtn").addEventListener("click", () => openKg(false));
+$("#kgAge").addEventListener("click", () => { $("#kgModal").classList.remove("on"); go("i-calc-peso-estimado-por-edad"); });
 $("#kgQuick").innerHTML = [50,60,70,80,90,100,110,120].map(k => '<button data-k="' + k + '">' + k + "</button>").join("");
 $("#kgQuick").addEventListener("click", e => { const b = e.target.closest("button"); if (b){ setKg(+b.dataset.k); $("#kgModal").classList.remove("on"); } });
 document.querySelectorAll(".step").forEach(b => b.addEventListener("click", () => { const v = parseFloat($("#kgIn").value) || KG; $("#kgIn").value = Math.max(1, v + (+b.dataset.d)); }));
 $("#kgOk").addEventListener("click", () => { const v = parseFloat(String($("#kgIn").value).replace(",", ".")); if (v > 0) setKg(v); $("#kgModal").classList.remove("on"); });
 $("#kgIn").addEventListener("keydown", e => { if (e.key === "Enter") $("#kgOk").click(); });
-$("#kgCancel").addEventListener("click", () => $("#kgModal").classList.remove("on"));
+$("#kgCancel").addEventListener("click", () => { KG_NEW = false; $("#kgModal").classList.remove("on"); });
+setInterval(paintKg, 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") paintKg(); });
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("on"); }));
 
 /* ---------- sin conexión y aviso de versión nueva ---------- */
@@ -709,5 +802,5 @@ document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e =
 /* ---------- arranque ---------- */
 function headerH(){ document.documentElement.style.setProperty("--hh", $("#hdr").offsetHeight + "px"); }
 applyTheme();
-$("#kgBtn").textContent = num(KG) + " kg";
+paintKg();
 render(); window.addEventListener("resize", headerH);
