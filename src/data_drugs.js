@@ -52,7 +52,7 @@ const DRUGS = [
 
  {c:"resp", n:"Nebulización", p:"", L:[fx("Salbutamol 5 mg + ipratropio 0,5 mg en 3 mL SSF, c/20 min ×3.")]},
  {c:"resp", n:"Corticoides", p:"", L:[{t:"kg", pre:"Metilprednisolona", d:[1,2], u:"mg"}, fx("Hidrocortisona 100-200 mg.")]},
- {c:"resp", n:"MgSO4 asma grave"+S, p:"1,5 g/10 mL", L:[fx("2 g en 20 min.")]},
+ {c:"resp", n:"MgSO4 asma grave", p:"1,5 g/10 mL", L:[fx("2 g en 20 min."), fx('<span class="mx">Fuente: TMU 2.1 (2 g en 100 mL de SG 5 %, en 20 min).</span>')]},
  {c:"resp", n:"Adrenalina IM", p:"1 mg/mL", L:[fx("0,5 mg = 0,5 mL en muslo, c/5 min.")]},
  {c:"resp", n:"Dexclorfeniramina", p:"5 mg/1 mL", L:[fx("5 mg IV lento.")]},
 
@@ -64,9 +64,9 @@ const DRUGS = [
  {c:"antid", n:"Naloxona", p:"0,4 mg/mL", L:[fx("0,4 mg = 1 mL, repetible.")]},
  {c:"antid", n:"Flumazenilo", p:"0,1 mg/mL", L:[fx("0,25 mg = 2,5 mL, hasta 2 mg.")]},
  {c:"antid", n:"Glucosa 50 %", p:"", L:[fx("40 mL (20 g). Antes tiamina 100 mg si enólico.")]},
- {c:"antid", n:"Glucagón", p:"1 mg", L:[fx("Hipoglucemia sin vía: 1 mg IM"+S+"."), {t:"kg", pre:"BB/BCC, IV:", d:[0.1], u:"mg", amp:1, aw:"viales"}]},
+ {c:"antid", n:"Glucagón", p:"1 mg", L:[fx('Hipoglucemia sin vía: 1 mg IM <span class="mx">(TMU 6.5 y ficha técnica de GlucaGen)</span>.'), {t:"kg", pre:"BB/BCC, IV:", d:[0.1], u:"mg", amp:1, aw:"viales"}]},
  {c:"antid", n:"Bicarbonato 1 M", p:"1 mEq/mL", L:[{t:"kg", d:[1,2], u:"mEq", conc:1, post:"(tricíclicos)"}, fx("HiperK: 50 mEq. Por VVP solo en PCR.")]},
- {c:"antid", n:"Calcio", p:"cloruro 10 %", L:[fx("Cloruro 10 %: 10 mL, solo vía central salvo PCR."), fx('<span class="mx hit">El SUC lleva cloruro cálcico, no gluconato. ERC 2025: 10 mL IV en la hiperpotasemia con cambios en el ECG; por VVP, vena gruesa, en 5-10 min'+S+'.</span>'), fx('<span class="w">Gluconato 10 % (no lo lleva el SUC): 10-20 mL en 5 min.</span>')]},
+ {c:"antid", n:"Calcio", p:"cloruro 10 %", L:[fx("Cloruro 10 %: 10 mL, solo vía central salvo PCR."), fx('<span class="mx hit">El SUC lleva cloruro cálcico, no gluconato. ERC 2025: 10 mL IV en la hiperpotasemia con cambios en el ECG; por VVP, vena gruesa, en 5-10 min (TMU, tabla 10.1-2; ERC, tabla 2; HUGCDN: más de 10 min si va diluido).</span>'), fx('<span class="w">Gluconato 10 % (no lo lleva el SUC): 10-20 mL en 5 min.</span>')]},
  {c:"antid", n:"Insulina rápida", p:"100 UI/mL"+T, L:[fx("HiperK: 10 UI IV + 50 mL de glucosa 50 % (25 g)."), {t:"kg", pre:"HiperK con riesgo de hipoglucemia:", d:[0.1], u:"UI", cap:10, post:"+ 100 mL de glucosa 50 % (50 g)"}, {t:"kg", pre:"CAD o EHH, bolo (solo con K ≥ 3,5):", d:[0.15], u:"UI", post:"y después perfusión de 50 UI en 500 mL de SSF a 60 mL/h (6 UI/h)"}, fx('<span class="mx hit">Lo lleva el SUC.</span>')]},
  {c:"antid", n:"Cloruro potásico", p:"1 M (1 mEq/mL)", L:[fx("HipoK grave: 20 mEq = 20 mL en 500 mL de SSF, en 1-2 h (10-20 mEq/h). Nunca en bolo fuera de la PCR."), fx("PCR hipopotasémica (ERC): 20 mmol = 20 mL en 2-3 min; luego 10 mmol = 10 mL en 2 min."), fx('<span class="mx hit">Lo lleva el SUC (ampolla 1 M, pendiente de confirmar en la unidad).</span>')]},
  {c:"antid", n:"Atropina (organofosforados)", p:"1 mg/mL", L:[fx("2 mg, luego 1 mg c/5 min."), fx('<span class="w">El SUC no lleva pralidoxima.</span>')]},
@@ -82,7 +82,7 @@ const DISCREP = [
   "Adenosina: ERC 2025 sube a 18 mg la 3.ª dosis; libro y protocolo RCP repiten 12 mg.",
   "TNK: 80 kg cae justo en el corte. Ficha técnica y protocolo SCA: 45 mg. El libro da 40 mg para 71-80 kg.",
   "Noradrenalina: la Braun actual se expresa en base (0,5 mg/mL). Si hay otra presentación, revisa la caja antes de diluir.",
-  "Ácido tranexámico: el CPC del SUC (2024) pauta 2 g; tu hoja, IGESAN y TMU, 1 g en 10 min + 1 g en 8 h. Prevalece el SUC.",
+  "Ácido tranexámico: el CPC del SUC (2024; memorándum de actualización del Código Politrauma, pp. 7-8) pauta 2 g; tu hoja, IGESAN y TMU, 1 g en 10 min + 1 g en 8 h. Prevalece el SUC.",
   "Rocuronio SRI: tu hoja redondeaba 96 mg a 100 mg = 10 mL; la app muestra el cálculo exacto."
 ];
 const DRUG_SRC = "Fuente: tu hoja «Fármacos SVA · adulto 80 kg» (3/11/2026), basada en Terapéutica médica en Urgencias (vademécum cap. 16 y SRI 17.1) · Fármacos frecuentes Urgencias HUGC Dr. Negrín (HUGCDN-IFPR-0003 v1.1) · Protocolos RCP v.2, SCA, anafilaxia y trauma grave (IGESAN) · ERC 2025 ALS · BOT Plus. "+S+" conocimiento clínico consolidado, no presente en los documentos. "+T+" añadido en la app desde ficha técnica.";

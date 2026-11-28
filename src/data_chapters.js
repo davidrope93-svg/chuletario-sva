@@ -4229,23 +4229,23 @@ Object.assign(CHAPTERS, {
 <ol><li><b>Vía aérea primero</b>: cambio de voz, estridor, disfagia, babeo, edema de lengua, úvula o suelo de la boca${S}.</li>
 <li><b>¿Es anafilaxia?</b> Basta afectación de piel o mucosas con compromiso respiratorio o hipotensión → ${LK("pat-anafilaxia","Anafilaxia")}.</li>
 <li><b>¿Qué mecanismo?</b> El tratamiento es distinto.
-<ul><li><b>Histaminérgico (alérgico)</b>: suele ir con urticaria. Alimentos, fármacos, picaduras, látex.</li>
-<li><b>Bradicinérgico</b>: hereditario (déficit o disfunción de C1-inh, mutación del FXII), por IECA o ARA-II (también gliptinas), adquirido (linfoproliferativos, autoinmunes, gammapatías) o idiopático. Sin habones ni prurito${S}. <span class="w">El hereditario no responde a antihistamínicos ni a corticoides</span>; el resto de los bradicinérgicos tampoco suele hacerlo${S}.</li></ul></li>
+ <ul><li><b>Histaminérgico (alérgico)</b>: suele ir con urticaria. Alimentos, fármacos, picaduras, látex.</li>
+ <li><b>Bradicinérgico</b>: hereditario (déficit o disfunción de C1-inh, mutación del FXII), por IECA o ARA-II (también gliptinas), adquirido (linfoproliferativos, autoinmunes, gammapatías) o idiopático. Sin habones ni prurito${S}. <span class="w">El hereditario no responde a antihistamínicos ni a corticoides</span>; el resto de los bradicinérgicos tampoco suele hacerlo${S}.</li></ul></li>
 <li>Pregunta por IECA, ARA-II, gliptinas, AAS y AINE, episodios previos y familiares con lo mismo. Si tiene un angioedema hereditario conocido, pregunta si lleva su propio icatibant o C1-inh${S}.</li></ol>`},
    {h:"Tratar", f:() => {
-    const im = Math.min(0.5, 0.01*KG);
-    const ruc = KG < 84 ? out(50*KG) + " UI (50 UI/kg)" : "4.200 UI (2 viales)";
-    return `<ol><li><b>Vía aérea comprometida o en riesgo</b>: O2, el más experto, todo preparado para una vía aérea difícil (${LK("pat-via-aerea-dificil","Vía aérea difícil")}).
-<ul><li>IOT <b>precoz</b>, con tubo de calibre pequeño (≤ 7) y <span class="w">sin relajar</span>. Esperar hace que la obstrucción progrese y que haya que ir a la cricotiroidotomía.</li>
-<li><span class="w">No repitas intentos</span>: aumentan el edema laríngeo. Si fallas, vía quirúrgica (${LK("tec-cricotiroidotomia","Cricotiroidotomía")}). La USVA lleva kit de cricotiroidotomía.</li></ul></li>
+     const im = Math.min(0.5, 0.01*KG);
+     const ruc = KG < 84 ? out(50*KG) + " UI (50 UI/kg)" : "4.200 UI (2 viales)";
+     return `<ol><li><b>Vía aérea comprometida o en riesgo</b>: O2, el más experto, todo preparado para una vía aérea difícil (${LK("pat-via-aerea-dificil","Vía aérea difícil")}).
+ <ul><li>IOT <b>precoz</b>, con tubo de calibre pequeño (≤ 7) y <span class="w">sin relajar</span>. Esperar hace que la obstrucción progrese y que haya que ir a la cricotiroidotomía.</li>
+ <li><span class="w">No repitas intentos</span>: aumentan el edema laríngeo. Si fallas, vía quirúrgica (${LK("tec-cricotiroidotomia","Cricotiroidotomía")}). La USVA lleva kit de cricotiroidotomía.</li></ul></li>
 <li><b>Anafilaxia, o duda con el mecanismo</b>: trata como anafilaxia${S}. <b>Adrenalina IM</b> en la cara anterolateral del muslo, 0,01 mg/kg, máx 0,5 mg → <span class="v">${out(im)} mg = ${out(im)} mL</span> de 1 mg/mL. Repite cada 5-15 min si no responde. En el bradicinérgico la respuesta es escasa${S}.</li>
 <li><b>Histaminérgico sin anafilaxia</b>:
-<ul><li>Dexclorfeniramina <span class="v">5 mg</span> IV lento o IM.</li>
-<li>Metilprednisolona 1 mg/kg IV o IM → <span class="v">${out(KG)} mg</span> (TMU). Tu hoja: 1-2 mg/kg → <span class="v">${rngO(KG, 2*KG)} mg</span>. O hidrocortisona <span class="v">100-200 mg</span> IV.</li></ul></li>
+ <ul><li>Dexclorfeniramina <span class="v">5 mg</span> IV lento o IM.</li>
+ <li>Metilprednisolona 1 mg/kg IV o IM → <span class="v">${out(KG)} mg</span> (TMU). Tu hoja: 1-2 mg/kg → <span class="v">${rngO(KG, 2*KG)} mg</span>. O hidrocortisona <span class="v">100-200 mg</span> IV.</li></ul></li>
 <li><b>Hereditario</b> (crisis moderada o grave). Si el paciente lleva su medicación, adminístrala${S}:
-<ul><li>Icatibant <span class="v">30 mg SC</span> (3 mL en la pared abdominal). Repetible a las 6 h si no mejora, máx 3 dosis en 24 h.</li>
-<li>C1-inh plasmático (Berinert), 20 UI/kg en perfusión rápida → <span class="v">${out(20*KG)} UI</span> (vial de 500 UI). C1-inh recombinante (Ruconest) → <span class="v">${ruc}</span>.</li>
-<li><span class="w">No consta en tus notas que la USVA lleve icatibant ni C1-inh.</span> Donde no hay estos fármacos se usa plasma fresco congelado.</li></ul></li>
+ <ul><li>Icatibant <span class="v">30 mg SC</span> (3 mL en la pared abdominal). Repetible a las 6 h si no mejora, máx 3 dosis en 24 h.</li>
+ <li>C1-inh plasmático (Berinert), 20 UI/kg en perfusión rápida → <span class="v">${out(20*KG)} UI</span> (vial de 500 UI). C1-inh recombinante (Ruconest) → <span class="v">${ruc}</span>.</li>
+ <li><span class="w">No consta en tus notas que la USVA lleve icatibant ni C1-inh.</span> Donde no hay estos fármacos se usa plasma fresco congelado.</li></ul></li>
 <li><b>Por IECA o ARA-II</b>: si es leve o moderado, basta con retirar el fármaco y observar. La mayoría remite en 24-48 h. Si afecta a la vía aérea, punto 1.</li></ol>`;}},
    {h:"Monitorizar", b:`<p>Voz, estridor, babeo, trabajo respiratorio, SpO2 y FR de forma continua: la progresión puede ser rápida${S}. TA y FC si hay criterios de anafilaxia. Tras la IOT, capnografía${S}.</p>
 <p>Traslada siempre si hay afectación de lengua, suelo de la boca o laringe, con preaviso si la vía aérea está comprometida${S}. Tras una anafilaxia: observación de 6-8 h, y de 12-24 h si fue grave o refractaria.</p>`},
@@ -4268,23 +4268,24 @@ Object.assign(CHAPTERS, {
 <li><b>Dolor abdominal</b>: <span class="w">no retrases la analgesia</span> por miedo a enmascarar el cuadro. No está justificado.</li></ul>`},
    {h:"Tratar", f:() => `<ol>
 <li><b>Dolor leve (EVA 0-3)</b>: un solo no opioide.
-<ul><li>Paracetamol <span class="v">1 g</span> IV en 15 min.</li>
-<li>Metamizol <span class="v">2 g</span> en 100 mL de SSF, en 15-30 min. Vigila la TA. <span class="w">No en hipotensión ni inestabilidad hemodinámica</span>${T}.</li>
-<li>Dexketoprofeno <span class="v">50 mg</span> en 100 mL de SSF, en 10-30 min.</li></ul></li>
+ <ul><li>Paracetamol <span class="v">1 g</span> IV en 15 min.</li>
+ <li>Metamizol <span class="v">2 g</span> en 100 mL de SSF, en 15-30 min. Vigila la TA. <span class="w">No en hipotensión ni inestabilidad hemodinámica</span>${T}.</li>
+ <li>Dexketoprofeno <span class="v">50 mg</span> en 100 mL de SSF, en 10-30 min.</li></ul></li>
 <li><b>Dolor moderado (EVA 4-6)</b>: dos no opioides combinados. Paracetamol + dexketoprofeno, o metamizol + dexketoprofeno.</li>
 <li><b>Dolor intenso (EVA 7-10)</b>: uno o dos no opioides + opioide. IGESAN-trauma combina dos no opioides con fentanilo. AINE + opioide es más eficaz que cada uno por separado.
-<ul><li>Fentanilo: ${DK(0.5, 1, "µg", 50, "50 µg/mL")}. IGESAN-trauma empieza por 0,5 µg/kg.</li>
-<li>Morfina: ${DK(0.05, 0.1, "mg", 1, "la dilución a 1 mg/mL")}. En el SCA: <span class="v">3-5 mg</span> cada 10-15 min, máx 15 mg.</li>
-<li>Ketamina analgésica: ${DK(0.1, 0.3, "mg", 10, "la dilución a 10 mg/mL")}, IV lenta en 1 min. <span class="w">No subas a 0,3-0,8 mg/kg IV</span>: da más efectos adversos.</li>
-<li>Si además necesita sedación: ${LK("pat-sedoanalgesia","Sedoanalgesia")}.</li></ul></li>
+ <ul><li>Fentanilo: ${DK(0.5, 1, "µg", 50, "50 µg/mL")}. IGESAN-trauma empieza por 0,5 µg/kg.</li>
+ <li>Morfina: ${DK(0.05, 0.1, "mg", 1, "la dilución a 1 mg/mL")}. En el SCA: <span class="v">3-5 mg</span> cada 10-15 min, máx 15 mg.</li>
+ <li>Ketamina analgésica (Ranger Medic Handbook, p. 55): ${DK(0.1, 0.3, "mg", 10, "la dilución a 10 mg/mL")}, IV lenta en 1 min. <span class="w">No subas a 0,3-0,8 mg/kg IV</span>: da más efectos adversos.</li>
+ <li>Si además necesita sedación: ${LK("pat-sedoanalgesia","Sedoanalgesia")}.</li></ul></li>
 <li><b>Náuseas o vómitos</b>:
-<ul><li>Ondansetrón <span class="v">4 mg</span> IV lento, en no menos de 30 s${T}. El TMU da 4-8 mg. Prolonga el QT.</li>
-<li>Metoclopramida <span class="v">10 mg</span> IV en bolo lento, en más de 3 min${T}. <span class="w">No en obstrucción intestinal, hemorragia digestiva ni perforación</span>${T}.</li></ul></li>
+ <ul><li>Ondansetrón <span class="v">4 mg</span> IV lento, en no menos de 30 s${T}. El TMU da 4-8 mg. Prolonga el QT.</li>
+ <li>Metoclopramida <span class="v">10 mg</span> IV en bolo lento, en más de 3 min${T}. <span class="w">No en obstrucción intestinal, hemorragia digestiva ni perforación</span>${T}.</li></ul></li>
 <li>Con cualquier opioide, ten preparados la bolsa autoinflable y la naloxona (<span class="v">0,4 mg = 1 mL</span>, repetible).</li></ol>`},
    {h:"Monitorizar", b:`<p>Reevalúa el dolor a los 10 min de cada bolo IV. Con opioides o ketamina: SpO2, FR y conciencia; la apnea aparece con cualquier dosis si el bolo va rápido. TA tras metamizol: la causa más frecuente de hipotensión grave es la inyección rápida${T}. ECG si sumas fármacos que prolongan el QT.</p>`},
    {h:"Notas", b:`<ul><li>Paracetamol, metamizol y AINE tienen techo: por encima de su dosis máxima no analgesian más. Todo régimen debería incluir un no opioide aunque el dolor pida un opioide.</li>
-<li>IGESAN-trauma también combina ketorolaco 30 mg en 100 mL de SSF, en 10-30 min. No está en tu hoja.</li>
-<li>Antiemético alternativo: granisetrón 3 mg IV (IGESAN-trauma). El TMU lo diluye en 50 mL de SG 5% y lo pasa en 15 min. Vómitos refractarios: haloperidol 2,5-5 mg IV o IM, con ECG por el QT. Ninguno está en tu hoja.</li>
+<li>IGESAN-trauma también combina ketorolaco 30 mg en 100 mL de SSF, en 10-30 min. No está en tu hoja. <span class="w">No consta en tus notas que la USVA lo lleve.</span></li>
+<li>Antiemético alternativo: granisetrón 3 mg IV (IGESAN-trauma). El TMU lo diluye en 50 mL de SG 5% y lo pasa en 15 min. No está en tu hoja. <span class="w">No consta en tus notas que la USVA lo lleve.</span></li>
+<li>Vómitos refractarios: haloperidol 2,5-5 mg IV o IM, con ECG por el QT (TMU). Está en tu hoja, en agitación; su ficha técnica solo recomienda la vía IM: ${LK("far-haloperidol","Haloperidol")}.</li>
 <li>La metoclopramida puede dar distonía aguda: ${LK("pat-distonia-aguda","Distonía aguda")}. Está contraindicada en epilepsia, Parkinson y feocromocitoma${T}.</li>
 <li><b>Embarazo</b>: <span class="w">Dexketoprofeno y metamizol están contraindicados en el tercer trimestre</span>${T}. Metoclopramida: se puede usar si hace falta; evítala al final de la gestación${T}. Ondansetrón: se asocia a hendiduras bucales si se da en el primer trimestre${T}.</li>
 <li><span class="w">Ketamina: contraindicada en la preeclampsia y la eclampsia, y si una subida de TA es peligrosa.</span> Puede dar reacciones al despertar, HTA y taquicardia.</li>
@@ -4294,7 +4295,6 @@ Object.assign(CHAPTERS, {
  }
 
 });
-
 
 /* Versión pública: sin la sección SUC */
 (function(){
