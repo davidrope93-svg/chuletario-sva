@@ -18,9 +18,16 @@ Construir y probar:
 
 ```
 python3 build.py && node tests/run.js
+python3 tests/navegador.py   # necesita: pip install playwright && python -m playwright install chromium
 ```
 
-La CI «Pruebas del motor» ejecuta las pruebas y comprueba que `index.html` y `sw.js` coinciden con `src/`. GitHub Pages publica `main` (raíz).
+- `tests/run.js` (Node, sin navegador): datos, enlaces, cálculos y lógica de `src/logic.js`.
+- `tests/navegador.py` (Chromium a tamaño de móvil):
+  - Abre todas las pantallas y los 283 ítems sin errores ni desbordes.
+  - Comprueba el buscador, el modo sin conexión y el aviso de versión nueva.
+  - Recorre los flujos de nuevo paciente, cálculo al revés, PCR en curso con H y T e ISBAR, revisión y sección SUC privada.
+
+La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.js` coinciden con `src/`. GitHub Pages publica `main` (raíz).
 
 | Archivo de `src/` | Qué contiene |
 |---|---|
@@ -53,6 +60,15 @@ La CI «Pruebas del motor» ejecuta las pruebas y comprueba que `index.html` y `
 - **Actualizaciones:** la app busca versión nueva al abrirse, al volver a primer plano y cada 30 minutos. Cuando la encuentra, muestra el aviso «Actualizar».
 
 ## Historial
+- **0.17 (28/11/2026)**
+  - **Modo PCR ampliado:**
+    - «Llego a una PCR en curso»: cuánto lleva la RCP, descargas del DEA, último análisis y adrenalina ya puesta. Los relojes arrancan desde ahí.
+    - Panel «Ahora toca», según las pautas de la hoja.
+    - Ritmo (FV/TVSP, AESP, asistolia) y ETCO2 en el registro.
+    - H y T para marcar (descartada o sospecha), con enlaces a los capítulos de lo que sospechas.
+    - «Pasar a la ISBAR» rellena Situación y Evaluación.
+  - **Pruebas de navegador en la CI** (`tests/navegador.py`). Ya han encontrado dos fallos: tablas que ensanchaban la página en cuatro capítulos y `#s-perfusiones` en blanco.
+  - 40 + 24 pruebas.
 - **0.16 (28/11/2026)**
   - «Nuevo paciente» y aviso ámbar cuando el peso lleva más de 3 h sin tocarse. Enlace a estimar el peso por la edad.
   - Cálculo al revés en cada fármaco: de mL/h a dosis con la mezcla de la ficha y el peso.

@@ -26,7 +26,7 @@ vm.createContext(ctx);
 vm.runInContext("var KG = 80;\n" + DATA.map(read).join("\n") + "\n" + helpers + `
 ;this.X = {SECTIONS, TOPICS, TYPES, CODES, CHAPTERS, CALCS, DRUGS, FICHAS, HEMS, SYN, ALIAS, DU, FIXED_IDS,
   DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
-  mixConc, fmtDose, kgStale, KG_STALE_H, reviewState, parseES, isoDay, esDay, sanitizeHTML, textToHTML, parsePrivate, privToSection, PRIV_TEMPLATE};`, ctx, {filename: "datos"});
+  mixConc, fmtDose, kgStale, HT, HT_NEXT, RITMOS, pcrNew, pcrJoin, pcrNext, pcrSummary, amioMg, KG_STALE_H, reviewState, parseES, isoDay, esDay, sanitizeHTML, textToHTML, parsePrivate, privToSection, PRIV_TEMPLATE};`, ctx, {filename: "datos"});
 const X = ctx.X;
 
 /* ---------- ítems, igual que el motor ---------- */
@@ -241,6 +241,44 @@ t("archivos privados mal hechos dan un motivo claro", () => {
   yes(/texto|html/.test(err(JSON.stringify({app:"chuletario-sva-privado", temas:[{titulo:"A", bloques:[{titulo:"x"}]}]}))), "bloque vacío");
   const P = X.parsePrivate(JSON.stringify({app:"chuletario-sva-privado", temas:[{titulo:"A@b", bloques:[{texto:"x"}]}, {titulo:"A b", bloques:[{texto:"y"}]}]}));
   eq(P.temas.map(x => x.t).join("|"), "A b|A b (2)");
+});
+
+/* ---------- modo PCR ---------- */
+const T0 = Date.UTC(2026, 10, 28, 10, 0, 0), MIN = 60000, hm = t => new Date(t).toISOString().slice(11, 16);
+t("llegar a una PCR en curso: hora de inicio, descargas del DEA y registro", () => {
+  const P = X.pcrJoin({min: 12, dea: 2, ritmo: "d", adrN: 0}, T0);
+  eq(P.t0, T0 - 12*MIN); eq(P.arr, T0); eq(P.cyc, T0); eq(P.shocks, 2); eq(P.dea, 2); eq(P.ritmo, "d"); eq(P.first, "d"); eq(P.nAdr, 0);
+  yes(P.log[0].t === P.t0 && /aproximada/.test(P.log[0].txt), "primera línea en la hora de inicio");
+  yes(P.log.some(e => /2 descargas antes de la llegada/.test(e.txt)) && /se asume la PCR/.test(P.log[P.log.length - 1].txt), "registro");
+  const Q = X.pcrJoin({min: "", dea: 0, ritmo: "", adrN: 1, adrMin: 4}, T0);
+  eq(Q.t0, T0); eq(Q.ritmo, null); eq(Q.nAdr, 1); eq(Q.adr, T0 - 4*MIN); yes(/hora no conocida/.test(Q.log[0].txt), "sin minutos");
+});
+t("qué toca ahora sigue las pautas de la hoja", () => {
+  const has = (P, re, now) => X.pcrNext(P, now === undefined ? T0 : now).some(x => re.test(x));
+  let P = X.pcrJoin({min: 8, dea: 3, ritmo: "d"}, T0);
+  yes(has(P, /Adrenalina 1 mg \(van 3/) && has(P, /Amiodarona 300/), "tras 3 descargas: adrenalina y amiodarona 300");
+  P.nAdr = 1; P.adr = T0; P.nAmio = 1; P.shocks = 5;
+  yes(has(P, /Amiodarona 150/) && !has(P, /Adrenalina/), "5.ª descarga: amiodarona 150, adrenalina aún no");
+  yes(has(P, /otra dosis/, T0 + 3*MIN), "adrenalina a los 3 min");
+  P = X.pcrNew(T0); P.ritmo = "nd";
+  yes(has(P, /cuanto antes/), "no desfibrilable: adrenalina cuanto antes");
+  P = X.pcrNew(T0); P.ritmo = "d"; P.shocks = 1;
+  yes(!has(P, /Adrenalina/) && !has(P, /Amiodarona/), "desfibrilable con 1 descarga: aún nada");
+  P.rce = T0; eq(X.pcrNext(P, T0).length, 1);
+  yes(has(X.pcrNew(T0), /Analiza el ritmo/) && has(X.pcrNew(T0), /8 sin valorar/), "al empezar");
+});
+t("H y T: ciclo de estados y enlaces que existen", () => {
+  eq(X.HT.length, 8); eq(X.HT_NEXT[undefined], "no"); eq(X.HT_NEXT.no, "si"); eq(X.HT_NEXT.si, undefined);
+  const bad = []; X.HT.forEach(h => h[2].forEach(id => { if (!IDS.has(id)) bad.push(id); })); eq(bad.length, 0, bad.join(", "));
+});
+t("resumen para la ISBAR", () => {
+  const P = X.pcrJoin({min: 10, dea: 3, ritmo: "d"}, T0);
+  P.nAdr = 2; P.nAmio = 2; P.shocks = 5; P.air = true; P.etco2 = [{t: T0 + 5*MIN, v: 18}, {t: T0 + 9*MIN, v: 35}];
+  P.ht = {neumo: "no", hipovol: "si"}; P.rce = T0 + 10*MIN;
+  const S = X.pcrSummary(P, T0 + 12*MIN, hm);
+  eq(S.s, "PCR. RCP desde las 09:50 (SVB; llegada del SVA a las 10:00), 22 min, RCE a las 10:10. Primer ritmo conocido: desfibrilable. Descargas: 5 (3 del DEA antes de llegar). Adrenalina: 2 mg. Amiodarona: 450 mg.");
+  eq(S.a, "Vía aérea avanzada: sí. Acceso IV/IO: no. ETCO2: 18 mmHg (10:05), 35 mmHg (10:09). Causa sospechada: Hipovolemia. Descartadas: Neumotórax a tensión.");
+  eq(X.amioMg(0), 0); eq(X.amioMg(1), 300); eq(X.amioMg(3), 600);
 });
 
 /* ---------- construcción ---------- */

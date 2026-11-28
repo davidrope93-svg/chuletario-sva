@@ -118,3 +118,29 @@ main{zoom:var(--z,1)}
 .revbar.ok{border-color:color-mix(in srgb,var(--ok) 50%,var(--bd));color:var(--ok);font-weight:700}
 .revbar.ch{border-color:color-mix(in srgb,var(--amb) 55%,var(--bd));background:color-mix(in srgb,var(--amb) 10%,var(--sf))}
 @media (max-width:360px){.startrow{grid-template-columns:1fr}}
+
+/* v0.17: modo PCR ampliado */
+.pbtn .bsub{display:block;font-size:14px;font-weight:400;opacity:.9;margin-top:2px}
+.now{border:2px solid var(--v);margin-top:10px}
+.now b{display:block;font-size:16px;margin-bottom:4px}
+.now ul{margin:0;padding-left:20px}.now li{margin:2px 0;font-size:16.5px}.now p{margin:0}
+.rit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.rit button,.pbtns button.on{font-weight:700}
+.rit button{min-height:54px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-size:16px}
+.rit button.on,.pbtns button.on:not(.kfill){background:var(--v);color:var(--von);border-color:var(--v)}
+.htgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.htgrid button{text-align:left;min-height:56px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:8px 10px;font-weight:700;font-size:15px}
+.htgrid button em{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--mut)}
+.htgrid button.no{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--sf))}
+.htgrid button.no em{color:var(--ok);font-weight:700}
+.htgrid button.si{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--sf))}
+.htgrid button.si em{color:var(--acc);font-weight:700}
+.stp{display:flex;align-items:center;gap:12px}
+.stp button{width:56px;height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--sf2);font-size:24px;font-weight:700;color:var(--tx)}
+.stp b{min-width:40px;text-align:center;font-size:24px}
+#jMinQ{grid-template-columns:repeat(5,1fr);margin:8px 0}
+#jRit button{padding:8px 4px;font-size:14.5px}
+
+/* tablas anchas de los capítulos: se desplazan dentro de su caja en vez de ensanchar la página */
+details.sec .bd table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+details.sec .bd th,details.sec .bd td{min-width:64px}
