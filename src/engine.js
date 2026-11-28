@@ -1,5 +1,5 @@
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.17, 28/11/2026";
+const VERSION = "0.18, 28/11/2026";
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("chs_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },

@@ -46,7 +46,7 @@ const DRUGS = [
  {c:"sed", n:"Rocuronio", p:"puro, 10 mg/mL", L:[{t:"kgh", d:[0.3,0.6], u:"mg", conc:10}]},
 
  {c:"analg", n:"Fentanilo", p:"50 µg/mL", L:[{t:"kg", d:[0.5,1], u:"µg", conc:50}]},
- {c:"analg", n:"Ketamina analgésica"+S, p:"diluida 10 mg/mL", L:[{t:"kg", d:[0.1,0.3], u:"mg", conc:10}]},
+ {c:"analg", n:"Ketamina analgésica", p:"diluida 10 mg/mL", L:[{t:"kg", d:[0.1,0.3], u:"mg", conc:10}, fx('<span class="mx">Fuente: Ranger Medic Handbook 2025, p. 55. IV lenta en 1 min; <span class="w">no subas a 0,3-0,8 mg/kg IV</span>.</span>')]},
  {c:"analg", n:"No opioides", p:"", L:[fx("Paracetamol 1 g en 15 min · Metamizol 2 g en 100 mL (vigila TA) · Dexketoprofeno 50 mg.")]},
  {c:"analg", n:"Antieméticos", p:"", L:[fx("Ondansetrón 4 mg · Metoclopramida 10 mg.")]},
 

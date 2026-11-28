@@ -60,6 +60,10 @@ La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.j
 - **Actualizaciones:** la app busca versión nueva al abrirse, al volver a primer plano y cada 30 minutos. Cuando la encuentra, muestra el aviso «Actualizar».
 
 ## Historial
+- **0.18 (28/11/2026)**
+  - Capítulos de Angioedema y de Analgesia y antieméticos, redactados en el proyecto SVA Extrahospitalaria con sus fuentes. Ya tienen contenido los 283 temas.
+  - La ketamina analgésica cita el Ranger Medic Handbook 2025, p. 55, en lugar del asterisco.
+  - Pendiente: la pestaña «Ficha» de los fármacos.
 - **0.17 (28/11/2026)**
   - **Modo PCR ampliado:**
     - «Llego a una PCR en curso»: cuánto lleva la RCP, descargas del DEA, último análisis y adrenalina ya puesta. Los relojes arrancan desde ahí.
