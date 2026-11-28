@@ -1,0 +1,202 @@
+/* Pruebas del Chuletario SVA: node tests/run.js
+   Cargan los datos de src/ sin navegador y comprueban que todo enlaza y calcula bien. */
+const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
+const R = path.join(__dirname, ".."), S = path.join(R, "src");
+const read = f => fs.readFileSync(path.join(S, f), "utf8");
+
+let ok = 0, fail = 0;
+function t(name, fn){
+  try { fn(); ok++; }
+  catch (e){ fail++; console.log("✗ " + name + "\n   " + String(e && e.message || e).split("\n").join("\n   ")); }
+}
+function eq(a, b, msg){ if (a !== b) throw new Error((msg || "") + " → esperado " + JSON.stringify(b) + ", sale " + JSON.stringify(a)); }
+function yes(c, msg){ if (!c) throw new Error(msg || "falso"); }
+
+/* ---------- carga de datos (mismo orden que build.py, sin el motor) ---------- */
+const DATA = ["format.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_calcs.js", "data_chapters.js"];
+const engine = read("engine.js");
+const pick = re => { const m = engine.match(re); if (!m) throw new Error("no encuentro en engine.js: " + re); return m[0]; };
+const helpers = [
+  pick(/const strip = [^\n]+/), pick(/const norm = [^\n]+/), pick(/const slug = [^\n]+/),
+  pick(/const FIXED_IDS = [^\n]+/), pick(/const DU = [^\n]+/), pick(/const dname = [^\n]+/),
+  'const topicId = (sec, t) => FIXED_IDS[sec + "|" + t] || (PREFIX[sec] + "-" + slug(t));'
+].join("\n");
+const ctx = {console, Math, JSON, String, Number, Object, Array, Set, Map};
+vm.createContext(ctx);
+vm.runInContext("var KG = 80;\n" + DATA.map(read).join("\n") + "\n" + helpers + `
+;this.X = {SECTIONS, TOPICS, TYPES, CODES, CHAPTERS, CALCS, DRUGS, FICHAS, HEMS, SYN, ALIAS, DU, FIXED_IDS,
+  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; }};`, ctx, {filename: "datos"});
+const X = ctx.X;
+
+/* ---------- ítems, igual que el motor ---------- */
+const IDS = new Set(), CATS = new Set(TYPES_N());
+function TYPES_N(){ return X.TYPES.map(x => x.n); }
+const TOPIC_KEYS = new Set(), ITEM_CAT = {};
+for (const sec of Object.keys(X.TOPICS)) for (const [, gcat, list] of X.TOPICS[sec]) for (const raw of list){
+  const [title, over] = raw.split("@"), id = X.topicId(sec, title);
+  TOPIC_KEYS.add(sec + "|" + title); IDS.add(id); ITEM_CAT[id] = over !== undefined ? +over : gcat;
+}
+X.FICHAS.forEach(f => { IDS.add("far-" + f.id); ITEM_CAT["far-" + f.id] = f.t; });
+const SECS = new Set(X.SECTIONS.map(s => s.id));
+const WEIGHTS = [0.8, 3, 10, 25, 50, 80, 120];
+
+/* ---------- formato ---------- */
+t("formato de resultados", () => {
+  eq(X.out(4.8), "4,8"); eq(X.out(150), "150"); eq(X.out(0.123), "0,12"); eq(X.out(1500), "1.500"); eq(X.out(2), "2");
+});
+
+/* ---------- versión pública ---------- */
+t("sin la sección SUC en lo publicado", () => {
+  yes(!SECS.has("suc"), "SECTIONS tiene «suc»");
+  yes(!("suc" in X.TOPICS), "TOPICS tiene «suc»");
+  yes(!Object.keys(X.CHAPTERS).some(k => k.startsWith("suc|")), "hay capítulos «suc|»");
+});
+
+/* ---------- índice y contenido ---------- */
+t("cada capítulo corresponde a un tema del índice", () => {
+  const bad = Object.keys(X.CHAPTERS).filter(k => !TOPIC_KEYS.has(k));
+  eq(bad.length, 0, "capítulos huérfanos: " + bad.join(", "));
+});
+t("cada calculadora corresponde a un tema de Calculadoras", () => {
+  const bad = Object.keys(X.CALCS).filter(k => !TOPIC_KEYS.has(k));
+  eq(bad.length, 0, "calculadoras huérfanas: " + bad.join(", "));
+});
+t("al menos 190 capítulos y 42 calculadoras", () => {
+  yes(Object.keys(X.CHAPTERS).length >= 190, "capítulos: " + Object.keys(X.CHAPTERS).length);
+  yes(Object.keys(X.CALCS).length >= 42, "calculadoras: " + Object.keys(X.CALCS).length);
+});
+t("los ID de los ítems no se repiten entre secciones distintas", () => {
+  const seen = {};
+  for (const sec of Object.keys(X.TOPICS)) for (const [, , list] of X.TOPICS[sec]) for (const raw of list){
+    const id = X.topicId(sec, raw.split("@")[0]);
+    if (seen[id] && seen[id] !== sec) throw new Error(id + " en " + seen[id] + " y " + sec);
+    seen[id] = sec;
+  }
+});
+t("cada ítem tiene un tipo de paciente con color", () => {
+  const bad = Object.entries(ITEM_CAT).filter(([, c]) => !CATS.has(c)).map(([id, c]) => id + "→" + c);
+  eq(bad.length, 0, bad.join(", "));
+});
+t("bloques Valorar / Tratar como en las tarjetas", () => {
+  const old = Object.entries(X.CHAPTERS).filter(([, ch]) => (ch.blocks || []).some(b => b.h === "Reconocer" || b.h === "Actuación")).map(([k]) => k);
+  eq(old.length, 0, "aún con «Reconocer/Actuación»: " + old.slice(0, 5).join(", "));
+});
+
+/* ---------- capítulos: se pintan con cualquier peso y sus enlaces existen ---------- */
+function chapterHTML(ch){
+  let blocks = ch.blocks || [];
+  if (ch.fromHems) blocks = X.HEMS.map(s => ({h: s.t, b: s.b}));
+  return blocks.map(b => (b.f ? b.f() : b.b)).join("\n") + (ch.src || "");
+}
+function checkLinks(html, where){
+  const bad = [];
+  for (const m of html.matchAll(/href="#i-([^"]+)"/g)) if (!IDS.has(m[1])) bad.push("#i-" + m[1]);
+  for (const m of html.matchAll(/href="#s-([^"]+)"/g)) if (!SECS.has(m[1])) bad.push("#s-" + m[1]);
+  for (const m of html.matchAll(/href="#t-([^"]+)"/g)) if (!CATS.has(+m[1])) bad.push("#t-" + m[1]);
+  if (bad.length) throw new Error(where + ": " + [...new Set(bad)].join(", "));
+}
+t("los capítulos se pintan con todos los pesos, sin NaN ni undefined", () => {
+  const bad = [];
+  for (const kg of WEIGHTS){
+    X.setKG(kg);
+    for (const [k, ch] of Object.entries(X.CHAPTERS)){
+      let h; try { h = chapterHTML(ch); } catch (e){ bad.push(k + " @" + kg + " kg: " + e.message); continue; }
+      if (/NaN|undefined|Infinity/.test(h.replace(/<[^>]+>/g, " "))) bad.push(k + " @" + kg + " kg: NaN/undefined");
+    }
+  }
+  X.setKG(80);
+  eq(bad.length, 0, bad.slice(0, 8).join("\n"));
+});
+t("los enlaces de los capítulos llevan a ítems que existen", () => {
+  for (const kg of [3, 25, 80]){ X.setKG(kg); for (const [k, ch] of Object.entries(X.CHAPTERS)) checkLinks(chapterHTML(ch), k); }
+  X.setKG(80);
+});
+t("«Relacionado» (rel) apunta a ítems que existen", () => {
+  const bad = [];
+  for (const [k, ch] of Object.entries(X.CHAPTERS)) (ch.rel || []).forEach(r => { if (!IDS.has(r)) bad.push(k + " → " + r); });
+  eq(bad.length, 0, bad.join(", "));
+});
+t("los códigos tiempo-dependientes del inicio existen", () => {
+  const bad = X.CODES.filter(c => !IDS.has(c)); eq(bad.length, 0, bad.join(", "));
+});
+t("la chuleta del Hamilton T1 enlaza bien", () => { checkLinks(X.HEMS.map(s => s.b).join("\n"), "HEMS"); });
+t("los alias del buscador son de ítems que existen", () => {
+  const bad = Object.keys(X.ALIAS).filter(id => !IDS.has(id)); eq(bad.length, 0, bad.join(", "));
+});
+
+/* ---------- fármacos ---------- */
+t("cada línea de la hoja de fármacos tiene su ficha", () => {
+  const mapped = new Set();
+  X.FICHAS.forEach(f => f.usos.forEach(([c, n]) => mapped.add(c + "|" + n)));
+  const bad = X.DRUGS.filter(d => !mapped.has(d.c + "|" + X.dname(d))).map(d => d.c + "|" + X.dname(d));
+  eq(bad.length, 0, "sin ficha: " + bad.join(", "));
+});
+t("cada ficha usa líneas que existen en la hoja", () => {
+  const have = new Set(X.DRUGS.map(d => d.c + "|" + X.dname(d)));
+  const bad = [];
+  X.FICHAS.forEach(f => f.usos.forEach(([c, n]) => { if (!have.has(c + "|" + n)) bad.push(f.id + " → " + c + "|" + n); }));
+  eq(bad.length, 0, bad.join(", "));
+});
+t("fichas: ID únicos, tipo con color y presentaciones bien formadas", () => {
+  const seen = new Set();
+  X.FICHAS.forEach(f => {
+    yes(!seen.has(f.id), "ficha repetida: " + f.id); seen.add(f.id);
+    yes(CATS.has(f.t), f.id + ": tipo " + f.t);
+    (f.pres || []).forEach(p => yes(Array.isArray(p) && p.length === 4 && typeof p[0] === "string", f.id + ": pres " + JSON.stringify(p)));
+    (f.perf || []).forEach(p => {
+      yes(X.DU[p.du], f.id + ": unidad de perfusión desconocida " + p.du);
+      yes(p.amt > 0 && p.vol > 0 && p.pts.length, f.id + ": perfusión incompleta");
+      yes(["mg", "µg", "UI"].includes(p.u), f.id + ": unidad de mezcla " + p.u);
+    });
+    (f.carga || []).forEach(c => yes(c.vol > 0 && c.t.every(x => x > 0), f.id + ": carga"));
+  });
+});
+t("las líneas de dosis se pintan con todos los pesos", () => {
+  const bad = [];
+  for (const kg of WEIGHTS){ X.setKG(kg);
+    X.DRUGS.forEach(d => d.L.forEach(l => {
+      const h = vm.runInContext("lineHTML", ctx)(l);
+      if (/NaN|undefined|Infinity/.test(h)) bad.push(X.dname(d) + " @" + kg);
+    }));
+  }
+  X.setKG(80);
+  eq(bad.length, 0, bad.slice(0, 8).join(", "));
+});
+
+/* ---------- cálculos de perfusión (misma fórmula que la pestaña Calcular) ---------- */
+function mlh(f, i, dose, kg){
+  const p = f.perf[i], conc = p.amt * (p.u === "mg" ? 1000 : 1) / p.vol;
+  return X.DU[p.du][1](dose, kg) / conc;
+}
+const F = id => X.FICHAS.find(f => f.id === id);
+t("noradrenalina 5 mg/100 mL a 80 kg: 0,05 → 4,8 mL/h y 0,1 → 9,6 mL/h", () => {
+  eq(X.out(mlh(F("noradrenalina"), 0, 0.05, 80)), "4,8"); eq(X.out(mlh(F("noradrenalina"), 0, 0.1, 80)), "9,6");
+});
+t("fentanilo 750 µg/100 mL a 80 kg: 1 µg/kg/h → 10,7 mL/h", () => { eq(X.out(mlh(F("fentanilo"), 0, 1, 80)), "10,7"); });
+t("insulina 50 UI/500 mL: 6 UI/h → 60 mL/h", () => { eq(X.out(mlh(F("insulina"), 0, 6, 80)), "60"); });
+t("amiodarona 50 mL en 20 min → 150 mL/h", () => {
+  const c = F("amiodarona").carga[0]; yes(c.t.includes(20), "sin la pauta de 20 min"); eq(X.out(c.vol*60/20), "150");
+});
+
+/* ---------- construcción ---------- */
+t("index.html y sw.js están construidos con la versión actual", () => {
+  const html = fs.readFileSync(path.join(R, "index.html"), "utf8"), sw = fs.readFileSync(path.join(R, "sw.js"), "utf8");
+  const ver = crypto.createHash("sha1").update(html).digest("hex").slice(0, 10);
+  yes(sw.includes('"chuletario-' + ver + '"'), "la caché de sw.js no corresponde a index.html (ejecuta python3 build.py)");
+  yes(html.includes(pick(/const VERSION = "[^"]+"/)), "index.html no lleva la versión de engine.js");
+});
+t("todo lo que guarda el service worker existe", () => {
+  const sw = fs.readFileSync(path.join(R, "sw.js"), "utf8");
+  const assets = JSON.parse(sw.match(/const ASSETS = (\[[^\]]+\])/)[1]);
+  assets.filter(a => a !== "./").forEach(a => yes(fs.existsSync(path.join(R, a)), "falta " + a));
+});
+t("el service worker se activa solo si viene de la v0.14 y si no espera al aviso", () => {
+  const sw = fs.readFileSync(path.join(R, "sw.js"), "utf8");
+  yes(/chuletario-v\\d/.test(sw) && /skipWaiting/.test(sw) && /"skip"/.test(sw), "falta la migración o el aviso");
+});
+t("la app busca versión nueva al volver a primer plano", () => {
+  yes(/visibilitychange[^\n]+check\(\)/.test(engine), "falta reg.update() al volver a la app");
+});
+
+console.log((fail ? "✗ " : "✓ ") + ok + " pruebas bien" + (fail ? ", " + fail + " fallan" : ""));
+process.exit(fail ? 1 : 0);
