@@ -1,5 +1,6 @@
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.19, 28/11/2026";
+const VERSION = "0.20, 30/11/2026";
+const COPY = "© 2026 David Rodríguez Pérez. Todos los derechos reservados."; // 0.20: al pie del inicio y en Ajustes → Acerca de
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("chs_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -126,7 +127,7 @@ function viewHome(){
   h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a><a href="#revisar">Revisión</a></div><div class="tiles">';
   const cnt = s => { const its = ITEMS.filter(i => i.s === s); return its.filter(i => i.ok).length + "/" + its.length; };
   h += SECTIONS.filter(s => s.id !== "patologias").map(s => '<a class="tile" href="#' + (s.link || "s-" + s.id) + '"><div><b>' + s.n + "</b><span>" + s.d + "</span></div>" + (s.link ? "" : "<em>" + cnt(s.id) + "</em>") + "</a>").join("");
-  h += '</div><div class="foot">Chuletario SVA v' + VERSION + "</div>";
+  h += '</div><div class="foot">Chuletario SVA v' + VERSION + "<br>" + COPY + "</div>";
   $("#main").innerHTML = h;
   $("#newPt").addEventListener("click", () => openKg(true));
 }
@@ -397,7 +398,7 @@ function viewSettings(){
 <h2>Revisión del contenido</h2><a class="row" href="#revisar"><span>Revisados por ti<span class="sub">${ITEMS.filter(i => revOf(i) === "ok").length} de ${ITEMS.filter(i => revOf(i)).length} capítulos y calculadoras</span></span><span class="st">›</span></a>
 <h2>Código de colores</h2><div class="card"><div class="tgrid">${TYPES.map(t => '<div class="ttile" style="min-height:44px">' + numBox(t.n) + "<span>" + t.name + "</span></div>").join("")}</div>
 <p class="small" style="margin:10px 0 0">El mismo número y color que tus tarjetas. 12 y 13 son nuevos. <span class="v">Azul</span>: lo que se administra con el peso elegido. <span class="w">Rojo</span>: lo que no se hace o no se lleva. <span style="color:var(--amb);font-weight:700">Ámbar</span>: máximo alcanzado. <sup class="s">*</sup> conocimiento consolidado ausente en los documentos de origen. <sup class="s">†</sup> añadido desde ficha técnica.</p></div>
-<h2>Acerca de</h2><div class="card small">Chuletario SVA v${VERSION}. ${ok} de ${ITEMS.length} entradas redactadas. Uso personal. Cada capítulo cita sus fuentes al pie.</div>`;
+<h2>Acerca de</h2><div class="card small">Chuletario SVA v${VERSION}. ${ok} de ${ITEMS.length} entradas redactadas. Uso personal. Cada capítulo cita sus fuentes al pie.<br>${COPY}</div>`;
   applyTheme();
   $("#themeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; store.set("theme", b.dataset.t); applyTheme(); });
   $("#zoomSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; store.set("zoom", +b.dataset.z); applyTheme(); headerH(); });
