@@ -312,6 +312,16 @@ t("index.html y sw.js están construidos con la versión actual", () => {
   yes(sw.includes('"chuletario-' + ver + '"'), "la caché de sw.js no corresponde a index.html (ejecuta python3 build.py)");
   yes(html.includes(pick(/const VERSION = "[^"]+"/)), "index.html no lleva la versión de engine.js");
 });
+t("derechos de autor (0.20): aviso al pie del inicio y en Acerca de, LICENSE y README; sin ® ni la línea de uso docente", () => {
+  const CP = "© 2026 David Rodríguez Pérez. Todos los derechos reservados.";
+  yes(engine.includes('const COPY = "' + CP + '"'), "falta el aviso en engine.js");
+  yes(/class="foot">Chuletario SVA v' \+ VERSION \+ "<br>" \+ COPY/.test(engine), "el inicio no lleva el aviso al pie");
+  yes(/<h2>Acerca de<\/h2><div class="card small">[^`]*\$\{COPY\}<\/div>`/.test(engine), "Acerca de no lleva el aviso");
+  yes(!/®|marca registrada|patentad|No destinada al uso asistencial/i.test(engine), "lleva ®, «registrado», «patentado» o la línea de las apps de formación");
+  const lic = fs.readFileSync(path.join(R, "LICENSE"), "utf8"), rd = fs.readFileSync(path.join(R, "README.md"), "utf8");
+  yes(lic.startsWith("Copyright (c) 2026 David Rodríguez Pérez. Todos los derechos reservados.\n") && lic.includes("No se concede ninguna licencia"), "LICENSE no es el esperado");
+  yes(/© 2026 David Rodríguez Pérez\. Todos los derechos reservados\. Ver \[LICENSE\]\(LICENSE\)\.\s*$/.test(rd), "el README no termina con el aviso");
+});
 t("todo lo que guarda el service worker existe", () => {
   const sw = fs.readFileSync(path.join(R, "sw.js"), "utf8");
   const assets = JSON.parse(sw.match(/const ASSETS = (\[[^\]]+\])/)[1]);

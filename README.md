@@ -61,6 +61,9 @@ La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.j
 - **Actualizaciones:** la app busca versión nueva al abrirse, al volver a primer plano y cada 30 minutos. Cuando la encuentra, muestra el aviso «Actualizar».
 
 ## Historial
+- **0.20 (30/11/2026)**
+  - **Derechos de autor:** «© 2026 David Rodríguez Pérez. Todos los derechos reservados.» al pie del inicio y en Ajustes → Acerca de, y archivo [LICENSE](LICENSE) (todos los derechos reservados; la tipografía Atkinson Hyperlegible, © 2020 Braille Institute of America, sigue con su SIL Open Font License 1.1, igual que cualquier otro recurso de terceros con la suya).
+  - 44 pruebas de motor y 24 de navegador.
 - **0.19 (28/11/2026)**
   - **Pestaña «Ficha» de los 46 fármacos**, redactada en el proyecto SVA Extrahospitalaria. Las fuentes son el TMU, IGESAN, HUGCDN, CHUIMI, la ERC y el Ranger; lo que viene de la ficha técnica de CIMA va marcado con †. Lo que no consta que lleve la USVA, marcado.
   - **Presentaciones completas** (ampollas y viales con su cantidad), para que la calculadora diga cuántas abrir. La de por defecto sigue siendo la de la hoja.
@@ -99,3 +102,5 @@ La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.j
 - **0.14 (21/11/2026)**
   - 193 capítulos y 42 calculadoras.
   - Versión pública, sin la sección SUC.
+
+© 2026 David Rodríguez Pérez. Todos los derechos reservados. Ver [LICENSE](LICENSE).
