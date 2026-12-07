@@ -1,5 +1,5 @@
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.20, 30/11/2026";
+const VERSION = "0.21, 07/12/2026";
 const COPY = "© 2026 David Rodríguez Pérez. Todos los derechos reservados."; // 0.20: al pie del inicio y en Ajustes → Acerca de
 const $ = s => document.querySelector(s);
 const store = {
@@ -94,6 +94,7 @@ function render(keepScroll){
   else if (h === "ajustes") viewSettings();
   else if (h === "pcr") viewPcr();
   else if (h === "revisar") viewReview();
+  else if (h === "usva") viewUsva();
   else viewHome();
   window.scrollTo(0, h.startsWith("i-") && !keepScroll ? 0 : y);
   headerH();
@@ -124,7 +125,7 @@ function viewHome(){
   h += "<h2>Por tipo de paciente</h2><div class=\"tgrid\">" + TYPES.map(t => '<a class="ttile" href="#t-' + t.n + '">' + numBox(t.n) + "<span>" + t.name + "</span></a>").join("") + "</div>";
   const rec = RECENT.map(id => BYID[id]).filter(Boolean).slice(0, 6);
   if (rec.length) h += "<h2>Recientes</h2>" + listHTML(rec, i => SECNAME[i.s], true);
-  h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a><a href="#revisar">Revisión</a></div><div class="tiles">';
+  h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a><a href="#revisar">Revisión</a><a href="#usva">Dotación USVA</a></div><div class="tiles">';
   const cnt = s => { const its = ITEMS.filter(i => i.s === s); return its.filter(i => i.ok).length + "/" + its.length; };
   h += SECTIONS.filter(s => s.id !== "patologias").map(s => '<a class="tile" href="#' + (s.link || "s-" + s.id) + '"><div><b>' + s.n + "</b><span>" + s.d + "</span></div>" + (s.link ? "" : "<em>" + cnt(s.id) + "</em>") + "</a>").join("");
   h += '</div><div class="foot">Chuletario SVA v' + VERSION + "<br>" + COPY + "</div>";
@@ -182,7 +183,7 @@ function viewDrugs(){
 function viewDrugsAZ(){
   setHead("Fármacos A-Z", true);
   const its = ITEMS.filter(i => i.k === "drug").sort((a, b) => a.t.localeCompare(b.t, "es"));
-  $("#main").innerHTML = '<div class="small" style="margin:0 2px 8px">' + its.length + ' fichas. <a href="#s-farmacos" id="backSheet">Volver a la hoja</a></div>' + listHTML(its, i => i.f.lines.map(l => (CATS.find(c => c[0] === l.cat) || [, ""])[1]).filter((v, k, a) => a.indexOf(v) === k).join(", "), true);
+  $("#main").innerHTML = '<div class="small" style="margin:0 2px 8px">' + its.length + ' fichas. <a href="#s-farmacos" id="backSheet">Volver a la hoja</a></div>' + listHTML(its, i => i.f.lines.map(l => (CATS.find(c => c[0] === l.cat) || [, ""])[1]).filter((v, k, a) => a.indexOf(v) === k).join(", ") + (usvaDe(i.f.id).length ? "" : " · no está en la dotación USVA"), true);
   $("#backSheet").addEventListener("click", e => { e.preventDefault(); viewDrugs(); });
 }
 function sheetCard(d){
@@ -193,10 +194,34 @@ function sheetCard(d){
     d.L.map(l => '<div class="ln">' + lineHTML(l) + "</div>").join("") + "</div>";
 }
 let DRUG_TAB = "dosis";
+/* 0.21: qué lleva la USVA, según las hojas de dotación (src/data_usva.js) */
+const usvaCount = x => x.c == null ? "" : " ×" + x.c;
+function usvaBox(f){
+  const its = usvaDe(f.id), nota = USVA_NOTA[f.id];
+  if (its.length) return '<div class="usva si"><b>En la USVA</b>' + its.map(x => '<div class="ln">' + esc(x.n) + usvaCount(x) + ' <span class="sub">· ' + esc(x.g) + " · " + esc(x.u) + "</span></div>").join("") + (nota ? '<div class="ln">' + esc(nota) + "</div>" : "") + '<a href="#usva">Ver toda la dotación</a></div>';
+  return '<div class="usva no"><b>No está en las hojas de dotación de la USVA</b> (ampulario y mochila circulatoria, ' + USVA_FECHA + ').' + (nota ? " " + esc(nota) : "") + ' El tratamiento sigue aquí aunque no lo lleves. <a href="#usva">Ver la dotación</a></div>';
+}
+function viewUsva(){
+  setHead("Dotación de la USVA", true);
+  const ubic = USVA.map(x => x.u).filter((v, i, a) => a.indexOf(v) === i);
+  const fuera = FICHAS.filter(f => !usvaDe(f.id).length);
+  let h = band(0, "Dotación de la USVA", USVA.length + " fármacos en las hojas", "") +
+    '<div class="card small">' + esc(USVA_FUENTE) + '. Lo que no aparece aquí puede ir en la nevera o en otra mochila. Si cambia la dotación, pásame las hojas nuevas. «×?» es un número que no se lee en la foto.</div>';
+  ubic.forEach(u => {
+    const its = USVA.filter(x => x.u === u);
+    h += "<h2>" + esc(u) + "<small>" + its.length + "</small></h2><div class=\"list\">" + its.map(x => {
+      const inner = "<span>" + esc(x.n) + (x.c == null ? " ×?" : " ×" + x.c) + '<span class="sub">' + esc(x.g) + "</span></span>";
+      return x.f && BYID["far-" + x.f] ? '<a class="row" href="#i-far-' + x.f + '">' + inner + '<span class="st">›</span></a>' : '<div class="row">' + inner + "</div>";
+    }).join("") + "</div>";
+  });
+  h += "<h2>Fichas que no están en estas hojas<small>" + fuera.length + "</small></h2>" + listHTML(fuera.map(f => BYID["far-" + f.id]), i => USVA_NOTA[i.f.id] || "", true);
+  $("#main").innerHTML = h;
+}
 function drugBody(it, body){
   const f = it.f;
   let h = "";
-  if (f.pres && f.pres.length) h += '<div class="pres-l">' + f.pres.map(p => '<span class="pchip">' + p[0] + "</span>").join("") + "</div>";
+  h += usvaBox(f);
+  if (f.pres && f.pres.length) h += '<div class="pres-l">' + f.pres.map(p => usvaPres(f.id, p[0]) ? '<span class="pchip usv" title="La lleva la USVA">' + p[0] + ' <b>· USVA</b></span>' : '<span class="pchip">' + p[0] + "</span>").join("") + "</div>";
   const hasCalc = (f.pres || []).some(p => p[1]) || f.perf || f.carga;
   const tabs = [["dosis","Dosis"]].concat(hasCalc ? [["calc","Calcular"]] : []).concat([["ficha","Ficha"]]);
   if (!tabs.some(t => t[0] === DRUG_TAB)) DRUG_TAB = "dosis";
@@ -777,7 +802,7 @@ function pcrText(){
 let IDX = null;
 function itemText(it){
   let t = it.t + " " + it.groups.join(" ") + " " + SECNAME[it.s] + " " + (TYPENAME[it.cat] || "") + " " + (ALIAS[it.id] || "");
-  if (it.k === "drug") t += " " + (it.f.alias || "") + " " + (it.f.pres || []).map(p => p[0]).join(" ") + " " + it.f.lines.map(l => (l.label || "") + " " + l.L.map(lineHTML).join(" ")).join(" ");
+  if (it.k === "drug") t += " " + (it.f.alias || "") + " " + usvaDe(it.f.id).map(x => x.n + " " + x.g).join(" ") + " " + (it.f.pres || []).map(p => p[0]).join(" ") + " " + it.f.lines.map(l => (l.label || "") + " " + l.L.map(lineHTML).join(" ")).join(" ");
   if (it.def) t += " " + (it.def.src || "") + " " + (it.def.html || "") + " " + (it.def.f || []).map(x => x.l).join(" ");
   if (it.ch){ const bl = it.ch.fromHems ? HEMS.map(s => s.t + " " + s.b) : (it.ch.blocks || []).map(b => b.h + " " + (b.f ? b.f() : b.b)); t += " " + bl.join(" "); }
   return t;

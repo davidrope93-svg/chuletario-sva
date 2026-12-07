@@ -661,7 +661,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Taquiarritmias": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"ERC 2025, ALS (arritmias periparada: cardioversión, energías, amiodarona, procainamida, TV polimorfa) · TMU, cap. 1.10 (tabla 1.10-1, TPSV, QRS ancho, criterios de TV, torsade de pointes, FA preexcitada) · Tu hoja de fármacos (adenosina, amiodarona, procainamida, sulfato de magnesio, isoprenalina, sedación para la CVE).",
   blocks:[
    {h:"Valorar", b:`<p><b>¿Estable?</b> Signos de gravedad: shock (TAS &lt; 90 con mala perfusión), síncope, insuficiencia cardiaca, isquemia, alteración de la conciencia.</p>
@@ -696,12 +696,12 @@ Object.assign(CHAPTERS, {
    {h:"Notas", b:`<ul><li><b>Energías</b>: el TMU da, para cualquier inestable, 150-200-200 J bifásicos; para la TPSV, 50-100-150 J; para la TV o el QRS ancho, 100-150-200 J; y dice que el 90 % de los flúter revierten con 50 J o menos. Aquí se siguen las del ERC 2025.</li>
 <li><b>Adenosina</b>: el ERC 2025 y el TMU suben a 18 mg; el protocolo IGESAN de RCP repite 12 mg.</li>
 <li><b>Amiodarona</b>: el TMU da 5 mg/kg (unos 300 mg) en 10-20 min; si no hay CVE disponible, 300 mg en 5-10 min.</li>
-<li>Verapamilo, diltiazem y metoprolol los lleva la 4390; no están en tu hoja. El esmolol, no consta.</li></ul>`}
+<li>Verapamilo (Manidón) y metoprolol (Beloken) están en el ampulario de la USVA; el diltiazem no está en sus hojas (hoja de dotación, 12/2026). No están en tu hoja. El esmolol, no consta.</li></ul>`}
   ]
  },
 
  "patologias|Fibrilación auricular": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 1.10 (FA de diagnóstico reciente: control de frecuencia y de ritmo, FA preexcitada, anticoagulación) · ERC 2025, ALS (FA inestable, control de frecuencia con FEVI baja, causas desencadenantes) · Tu hoja de fármacos.",
   blocks:[
    {h:"Valorar", b:`<p>RR irregular, sin ondas P, ondas f. FC ventricular habitual de 120-200.</p>
@@ -723,7 +723,7 @@ Object.assign(CHAPTERS, {
  <li><span class="w">Contraindicados: verapamilo, diltiazem, betabloqueantes, digoxina, adenosina y amiodarona.</span></li></ul></li></ol>`},
    {h:"Monitorizar", b:`<p>FC, TA (los calcioantagonistas y la amiodarona la bajan), signos de insuficiencia cardiaca, ECG continuo. Pregunta y anota la hora de inicio de los síntomas y si toma anticoagulantes.</p>`},
    {h:"Notas", b:`<ul><li>Anticoagulación (hospital): el TMU usa CHA2DS2-VASc; la app tiene la versión ${LK("calc-cha2ds2-va","CHA2DS2-VA")} y ${LK("calc-has-bled","HAS-BLED")}.</li>
-<li>Diltiazem, verapamilo, metoprolol, digoxina y flecainida los lleva la 4390, aunque no están en tu hoja. El atenolol, no consta.</li>
+<li>Verapamilo, metoprolol, digoxina y flecainida (IV y oral) están en el ampulario y el pastillero de la USVA, aunque no están en tu hoja; el diltiazem no está en sus hojas (hoja de dotación, 12/2026). El atenolol, no consta.</li>
 <li>Amiodarona: el TMU, 5 mg/kg en 30 min y perfusión de 1.200 mg en 24 h; el ERC, para la inestabilidad con FEVI baja, sin dosis propia (en la periparada, 300 mg y 900 mg en 24 h).</li></ul>`}
   ]
  },
@@ -1275,7 +1275,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Síndrome meníngeo": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 9.1 (ceftriaxona extrahospitalaria si hay púrpura, dexametasona, tratamiento empírico, profilaxis de convulsiones) · Capítulos de Sepsis y Coma de esta app.",
   blocks:[
    {h:"Valorar", b:`<p>Fiebre, cefalea, rigidez de nuca, vómitos, alteración de la conciencia, crisis. <b>Petequias o púrpura</b>: meningococo hasta que se demuestre lo contrario.</p>
@@ -1289,7 +1289,7 @@ Object.assign(CHAPTERS, {
 <li>Antitérmico: paracetamol <span class="v">1 g</span> IV.</li></ol>`},
    {h:"Monitorizar", b:`<p>GCS, pupilas, TA, perfusión, extensión de la púrpura, SpO2, temperatura.</p>`},
    {h:"Traslado", b:`<p>Hospital útil con UCI; prealerta si hay sepsis o coma. Avisa del riesgo de meningococo (quimioprofilaxis de contactos y del equipo)${S}.</p>`},
-   {h:"Notas", b:`<p><span class="w">El SUC no lleva ceftriaxona</span>: sus únicos antibióticos son los del Código Politrauma (cefazolina, gentamicina y clindamicina). Que lleve dexametasona no consta. La pauta empírica completa (ceftriaxona 2 g/12 h + vancomicina ± ampicilina) es hospitalaria.</p>`}
+   {h:"Notas", b:`<p><span class="w">El SUC no lleva ceftriaxona</span>: sus únicos antibióticos son los del Código Politrauma (cefazolina, gentamicina y clindamicina). La USVA lleva dexametasona 4 mg (hoja de dotación, 12/2026). La pauta empírica completa (ceftriaxona 2 g/12 h + vancomicina ± ampicilina) es hospitalaria.</p>`}
   ]
  },
 
@@ -1379,14 +1379,14 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Antídotos": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 10.1 (tabla 10.1-2, guía de dosificación de antídotos en el adulto) y cap. 10.2 · Tu hoja de fármacos (antídotos) · Notas del SUC (pralidoxima).",
   blocks:[
    {h:"Valorar", b:`<p>Dosis del adulto (TMU, tabla 10.1-2), con lo que consta que lleva el SUC. En la PCR, el antídoto, cuanto antes.</p>`},
    {h:"Tratar", f:() => `<ul>
 <li><b>Naloxona</b> (amp 0,4 mg/1 mL), opiáceos: 0,4-0,8 mg IV, IM, IN o endotraqueal cada 2-3 min (hasta 10 mg). Perfusión: 2 mg en 500 mL de SG 5 % a 100 mL/h. ${SUCY}.</li>
 <li><b>Flumazenilo</b> (amp 0,5 mg/5 mL), benzodiacepinas: 0,25 mg = 2,5 mL en 60 s, cada minuto hasta 2 mg. <span class="w">No si hay convulsiones o agitación; cuidado con tricíclicos.</span> ${SUCY}.</li>
-<li><b>Glucosa 50 %</b>, hipoglucemia: 40 mL (20 g); antes, tiamina 100 mg si es enólico. ${SUCY}.</li>
+<li><b>Glucosa 50 %</b>, hipoglucemia: 40 mL (20 g); antes, tiamina 100 mg si es enólico. La USVA lleva glucosa al 33 % (Glucocemín, 10 mL = 3,3 g) y tiamina (Benerva 100 mg) (hoja de dotación, 12/2026).</li>
 <li><b>Atropina</b> (amp 1 mg), organofosforados y carbamatos: 2 mg en bolo y después 1 mg cada 5-15 min hasta la atropinización. ${SUCY}.</li>
 <li><b>Pralidoxima</b>, organofosforados con clínica central: 30 mg/kg (${out(30*KG)} mg) en 250 mL de SSF en 20-30 min; perfusión de 8 mg/kg/h. ${SUCN}.</li>
 <li><b>Glucagón</b> (vial 1 mg), betabloqueantes: 0,1 mg/kg en 2-3 min (máximo 10 mg) → <span class="v">${out(Math.min(0.1*KG, 10))} mg</span>; perfusión de 0,07 mg/kg/h. ${SUCY}.</li>
@@ -1401,11 +1401,11 @@ Object.assign(CHAPTERS, {
 <li><b>Fisostigmina</b> (amp 2 mg/5 mL), anticolinérgicos: 1-2 mg IV en 5 min, con ECG. No en bradicardia o trastornos de conducción. ${SUCQ}.</li>
 <li><b>Anticuerpos antidigoxina</b> (vial 40 mg): 40 mg neutralizan 0,5 mg de digoxina; en la PCR, en bolo. ${SUCQ}.</li>
 <li><b>Fomepizol o etanol</b>, metanol y etilenglicol: hospitalarios. ${SUCQ}.</li>
-<li><b>Fitomenadiona</b> (vitamina K, 10 mg) y <b>protamina</b> (1 mg por cada 100 UI de heparina reciente; máximo 50 mg): hospitalarios. ${SUCQ}.</li>
+<li><b>Fitomenadiona</b> (vitamina K, 10 mg): la USVA lleva 1 ampolla de Konakion 10 mg (hoja de dotación, 12/2026). <b>Protamina</b> (1 mg por cada 100 UI de heparina reciente; máximo 50 mg): hospitalaria. ${SUCQ}.</li>
 <li><b>Carbón activado</b>: 50 g (adulto) o 1 g/kg (niño). ${SUCY}.</li></ul>`},
    {h:"Notas", b:`<ul><li><b>Atropina en los organofosforados</b>: la tabla del TMU y tu hoja repiten 1 mg cada 5 min; el apartado de organofosforados del TMU, 1 mg cada 15 min.</li>
 <li><b>Glucagón en los betabloqueantes</b>: la tabla da 0,1 mg/kg (máximo 10 mg); el apartado específico, 5-10 mg en bolo y 1-10 mg/h.</li>
-<li>De los antídotos que no están en tu hoja, el SUC lleva hidroxocobalamina, N-acetilcisteína y carbón activado. No lleva emulsión lipídica, azul de metileno, tiosulfato ni pralidoxima.</li></ul>`}
+<li>De los antídotos que no están en tu hoja, el SUC lleva hidroxocobalamina, N-acetilcisteína y carbón activado; la vitamina K (Konakion) y la piridoxina (Benadon 300 mg) están en el ampulario (hoja de dotación, 12/2026). No lleva emulsión lipídica, azul de metileno, tiosulfato ni pralidoxima.</li></ul>`}
   ]
  },
 
@@ -2061,13 +2061,13 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Hipocalcemia": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 5.1 (hipocalcemia: gluconato cálcico en bolo y perfusión, magnesio) · ERC 2025 Special Circumstances, tabla de fármacos en la PCR (cloruro cálcico 10 mL en hipocalcemia) · Tu hoja de fármacos (calcio).",
   blocks:[
    {h:"Valorar", b:`<p>Ca &lt; 8,5 mg/dL; grave &lt; 7,5 (${LK("calc-calcio-corregido-por-albumina","calcio corregido")}). Parestesias peribucales y distales, tetania, espasmo carpopedal (Trousseau, Chvostek)${S}, laringoespasmo, convulsiones, QT largo, arritmias, hipotensión. Causas: tiroidectomía o paratiroidectomía, hipomagnesemia, pancreatitis, rabdomiólisis, transfusión masiva, alcalosis (hiperventilación).</p>`},
    {h:"Tratar", f:() => `${PEDM()}<ol>
 <li><b>Con lo que lleva el SUC</b>: cloruro cálcico 10 % <span class="v">5-10 mL</span> IV en 10 min por vena gruesa${S}; repetible. En la PCR, 10 mL en bolo (ERC).</li>
-<li>TMU (el SUC no lo lleva): gluconato cálcico 10 % (90 mg de calcio elemento por ampolla) <span class="w">10-20 mL</span> en 50 mL de SSF en 5 min; repetible.</li>
+<li>TMU (la USVA lleva 1 ampolla (hoja de dotación, 12/2026)): gluconato cálcico 10 % (90 mg de calcio elemento por ampolla) <span class="w">10-20 mL</span> en 50 mL de SSF en 5 min; repetible.</li>
 <li>Perfusión de mantenimiento (TMU, hospitalaria): 5 amp de gluconato en 450 mL de SSF (1 mg de calcio/mL), 1-2 mg/kg/h → <span class="mx">${rngO(KG, 2*KG)} mL/h</span> durante 4-6 h.</li>
 <li><b>Magnesio</b> si coexiste hipomagnesemia (${LK("pat-hipomagnesemia","Hipomagnesemia")}).</li>
 <li><span class="w">Precaución con la digoxina</span> (el calcio aumenta su toxicidad). En la rabdomiólisis, solo si hay tetania o hiperpotasemia grave.</li></ol>`},
@@ -2577,7 +2577,7 @@ Object.assign(CHAPTERS, {
  },
 
  "pediatria|Politrauma pediátrico": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"ATLS 10.ª ed., cap. 10 «Trauma pediátrico» (tabla 10-5, volemia, acceso IO, fórmula del peso) · ERC 2025 PLS, «In children with haemorrhagic shock» · 2025 Ranger Medic Handbook, TCCC pediátrico (sin hipotensión permisiva) · " + CINTA + ", «Índice de trauma pediátrico».",
   blocks:[
    {h:"Valorar", b:`<p><b>La hipotensión es tardía</b>: indica una pérdida de más del 45 % de la volemia (ATLS). Antes: taquicardia y relleno capilar ≥ 3 s.</p>
@@ -2600,7 +2600,7 @@ Object.assign(CHAPTERS, {
 <li>Analgesia: fentanilo IN 1,5-2 µg/kg (${rngO(1.5*KG, 2*KG)} µg, máx 100) o ketamina (${LK("pp-tabla-por-peso-o-edad","Tabla por peso")}).</li></ol>${ADU()}`},
    {h:"Monitorizar", b:`<p>FC, relleno capilar, conciencia, TA (tabla de la edad), diuresis (objetivo ≈ 1 mL/kg/h), temperatura.</p>`},
    {h:"Traslado", b:`<p>Índice de trauma pediátrico ≤ 8: centro de trauma. Activa el Código Politrauma según tu protocolo.</p>`},
-   {h:"Notas", b:`<p>Fórmula del peso: 2 × edad + 10 en el ATLS frente a 2 × (edad + 4) en la cinta. Calcio en la transfusión masiva: el TCCC prefiere gluconato por el riesgo de extravasación del cloruro en venas pequeñas; el SUC lleva cloruro cálcico.</p>`}
+   {h:"Notas", b:`<p>Fórmula del peso: 2 × edad + 10 en el ATLS frente a 2 × (edad + 4) en la cinta. Calcio en la transfusión masiva: el TCCC prefiere gluconato por el riesgo de extravasación del cloruro en venas pequeñas; la USVA lleva cloruro y gluconato cálcico, una ampolla de cada (hoja de dotación, 12/2026).</p>`}
   ]
  },
 
@@ -3030,7 +3030,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Hemorragia digestiva": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 4.4 (hemorragia digestiva aguda: oxigenoterapia, fluidoterapia, transfusión, vía aérea, terlipresina, somatostatina, IBP, eritromicina, tablas 4.4-1 y 4.4-2).",
   blocks:[
    {h:"Valorar", b:`<p>Hematemesis, posos de café, melenas o rectorragia con repercusión. Gravedad por la clínica (tabla 4.4-1 del TMU):</p>
@@ -3044,8 +3044,8 @@ Object.assign(CHAPTERS, {
 <li>O2 (gafas 2-3 L/min si hay hipovolemia grave), monitor, <b>dos vías gruesas</b>.</li>
 <li><b>Vía aérea</b>: IOT si hay hemorragia masiva, broncoaspiración o Glasgow ≤ 8 (${LK("pat-secuencia-rapida-de-intubacion","SRI")}).</li>
 <li><b>Fluidos</b> en hipovolemia grave: cristaloide <span class="v">500 mL cada 20-30 min</span> hasta PAS de 100 mmHg (<b>90 mmHg si sospechas varices</b>). Hemorragia activa con shock: sangre 0 negativo en cuanto se pueda y valoración quirúrgica.</li>
-<li><b>Varicosa</b> (cirrótico o sospecha): terlipresina <span class="v">2 mg</span> IV cada 4 h; segunda línea, somatostatina <span class="v">250 µg</span> IV en bolo y luego 3 mg en 500 mL de SSF a 41 mL/h. ${SUCQ}.</li>
-<li><b>No varicosa</b> de riesgo: omeprazol o pantoprazol <span class="v">80 mg</span> IV en bolo y luego 8 mg/h (5 amp de 40 mg en 200 mL de SSF a 8 mL/h). ${SUCQ}.</li>
+<li><b>Varicosa</b> (cirrótico o sospecha): terlipresina <span class="v">2 mg</span> IV cada 4 h; segunda línea, somatostatina <span class="v">250 µg</span> IV en bolo y luego 3 mg en 500 mL de SSF a 41 mL/h. La USVA lleva 1 vial de somatostatina; la terlipresina no está en sus hojas (hoja de dotación, 12/2026).</li>
+<li><b>No varicosa</b> de riesgo: omeprazol o pantoprazol <span class="v">80 mg</span> IV en bolo y luego 8 mg/h (5 amp de 40 mg en 200 mL de SSF a 8 mL/h). La USVA lleva 2 viales de pantoprazol 40 mg (hoja de dotación, 12/2026).</li>
 <li>Anticoagulados: anota el fármaco y la hora de la última dosis; reversión en el hospital${S}.</li></ol>`},
    {h:"Monitorizar", b:`<p>FC, TA, índice de shock, perfusión, conciencia, diuresis, débito (vómitos y heces), SpO2.</p>`},
    {h:"Traslado", b:`<p>Hospital con endoscopia urgente: en las primeras 24 h, en 12 h si es varicosa, o urgente en la HDA grave una vez estabilizado. Preaviso si hay shock (sangre y endoscopista).</p>`},
@@ -3420,7 +3420,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Sedación paliativa": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"INGESA, Guía de sedación paliativa (basada en el documento OMC-SECPAL): indicaciones, requisitos, pautas de midazolam, levomepromazina, fenobarbital y propofol.",
   blocks:[
    {h:"Valorar", b:`<p>Requisitos: <b>sufrimiento intenso por un síntoma refractario</b> (que no responde a los tratamientos disponibles en un plazo razonable: delirium hiperactivo, disnea, dolor, hemorragia masiva), situación de muerte inminente o muy próxima en la sedación en la agonía, <b>consentimiento</b> del paciente o, si no puede, de la familia, y registro en la historia. El consentimiento verbal basta si consta en la historia; no hace falta firmar ningún documento.</p>`},
@@ -3433,7 +3433,7 @@ Object.assign(CHAPTERS, {
  <tr><td>IV inducción y rescate</td><td>3 mg</td><td>4,5-6 mg</td></tr>
  <tr><td>IV continua</td><td>0,75 mg/h (18 mg/24 h)</td><td>0,7-1,5 mg/h</td></tr></table>
  Dosis máxima diaria: 160 mg.</li>
-<li><b>Delirium hiperactivo</b> refractario: levomepromazina SC 12,5-25 mg cada 6-8 h. ${SUCN}.</li>
+<li><b>Delirium hiperactivo</b> refractario: levomepromazina SC 12,5-25 mg cada 6-8 h. La USVA lleva 1 ampolla de Sinogan 25 mg (hoja de dotación, 12/2026).</li>
 <li>Tercera línea: fenobarbital 100 mg SC o IV (IV: 2 mg/kg lenta y 1 mg/kg/h) o propofol IV 1 mg/kg y 2 mg/kg/h.</li>
 <li>Mantén la analgesia opioide y trata los estertores; la morfina no se usa como inductor de la sedación${S}.</li></ol>`},
    {h:"Monitorizar", b:`<p>Nivel de sedación (${LK("calc-rass","RASS")} o Ramsay), confort, signos de sufrimiento; no se monitorizan constantes con objetivo de corregirlas${S}.</p>`},
