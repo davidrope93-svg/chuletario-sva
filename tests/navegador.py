@@ -120,6 +120,23 @@ async def main():
         res = await pg.evaluate("document.querySelector('.pRes2').innerText")
         prueba("al revés: noradrenalina 7,8 mL/h con 65 kg → 0,1 µg/kg/min", "0,1 µg/kg/min" in res, res)
 
+        # ---------- 0.22: aviso de existencias ----------
+        await ir("i-far-adenosina")
+        await pg.click("#dTabs button[data-t='calc']")
+        await pg.select_option("#bU", "abs")
+        await pg.fill("#bDose", "18")
+        await pg.wait_for_timeout(100)
+        prueba("existencias: 18 mg de adenosina no avisa", not await pg.evaluate("!!document.querySelector('#bRes .dw')"))
+        await pg.fill("#bDose", "36")
+        await pg.wait_for_timeout(100)
+        aviso = await pg.evaluate("(document.querySelector('#bRes .dw') || {}).innerText || ''")
+        prueba("existencias: 36 mg de adenosina avisa de que la USVA lleva 30 mg", "30 mg" in aviso, aviso)
+        await ir("i-far-fentanilo")
+        await pg.click("#dTabs button[data-t='calc']")
+        await pg.wait_for_timeout(100)
+        aviso = await pg.evaluate("[...document.querySelectorAll('.pRes .dw')].map(e => e.innerText).join(' ')")
+        prueba("existencias: la mezcla de 750 µg de fentanilo avisa (la USVA lleva 300 µg)", "300 µg" in aviso, aviso)
+
         # ---------- PCR en curso ----------
         await pg.evaluate("localStorage.removeItem('chs_pcr')")
         await ir("pcr")

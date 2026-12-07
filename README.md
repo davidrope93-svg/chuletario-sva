@@ -62,6 +62,10 @@ La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.j
 - **Actualizaciones:** la app busca versión nueva al abrirse, al volver a primer plano y cada 30 minutos. Cuando la encuentra, muestra el aviso «Actualizar».
 
 ## Historial
+- **0.22 (07/12/2026)**
+  - **Aviso de existencias:** la calculadora avisa si la dosis de un bolo, o lo que lleva la mezcla de una perfusión, pasa de lo que hay en las hojas de dotación (p. ej. adenosina 36 mg con 30 mg en el ampulario, o fentanilo 750 µg en la mezcla con 300 µg). El selector de presentación marca «· USVA» la que se lleva.
+  - Corregido con las hojas: la USVA sí lleva sulpirida (vértigo) y propranolol oral (crisis tirotóxica).
+  - 51 pruebas de motor y 30 de navegador.
 - **0.21 (07/12/2026)**
   - **Dotación de la USVA:** cada ficha dice si el fármaco está en el ampulario o en la mochila circulatoria, con el número y dónde va, y marca «· USVA» en la presentación que se lleva. Si no está en esas hojas, lo dice en rojo sin quitar el tratamiento. Página «Dotación USVA» en Herramientas, con toda la lista por bolsillos y hojas, y las fichas que faltan. El buscador encuentra los nombres comerciales de las hojas (Stesolid, Glucocemín, Actocortina, Efient…).
   - **Textos corregidos con la dotación:** la USVA lleva gluconato además de cloruro cálcico, fenitoína, tiamina, vitamina K, Combiprasal, Stesolid rectal, clopidogrel y prasugrel, dexametasona, somatostatina, pantoprazol y levomepromazina; el diltiazem no está; la glucosa que lleva es al 33 %; Actocortina de 75 y 375 mg. Los capítulos tocados tienen fecha nueva y vuelven a salir en «Revisión».

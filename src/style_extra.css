@@ -152,3 +152,5 @@ details.sec .bd th,details.sec .bd td{min-width:64px}
 .usva.si{border-color:color-mix(in srgb,var(--ok) 50%,var(--bd));background:color-mix(in srgb,var(--ok) 8%,var(--sf))}.usva.si>b{color:var(--ok)}
 .usva.no{border-color:color-mix(in srgb,var(--acc) 45%,var(--bd));background:color-mix(in srgb,var(--acc) 7%,var(--sf))}.usva.no>b{color:var(--acc)}
 .pchip.usv{border-color:var(--ok)}.pchip.usv b{color:var(--ok)}
+/* 0.22: aviso de existencias en la calculadora */
+.dw{margin-top:8px;color:var(--amb);font-weight:700;font-size:14.5px}

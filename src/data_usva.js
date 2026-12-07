@@ -111,3 +111,15 @@ const USVA_NOTA = {
 /* Fichas a las que una hoja de dotación lleva: estado por ficha */
 function usvaDe(fid){ return USVA.filter(x => x.f === fid); }
 function usvaPres(fid, label){ return usvaDe(fid).some(x => x.p && label.includes(x.p)); }
+/* 0.22: cuánto lleva la USVA del fármaco de la presentación P = [nombre, mg/mL, unidad, cantidad por ampolla], para avisar
+   en la calculadora. Cuenta las filas con presentación conocida (número × cantidad por ampolla de esa presentación); en las
+   fichas con varios fármacos, solo las del mismo fármaco. null: no hay con qué contar; {tot:null}: falta un número o una cantidad. */
+const USVA_VARIOS = ["no-opioides", "antiemeticos", "broncodilatadores", "p2y12", "aas", "corticoides"];
+function usvaStock(fid, pres, P){
+  const key = l => USVA_VARIOS.includes(fid) ? l.split(/[ ·,]/)[0].toLowerCase() : "";
+  const rel = usvaDe(fid).filter(x => x.p).map(x => [x, (pres || []).find(q => q[0].includes(x.p))])
+    .filter(([, q]) => q && q[2] === P[2] && key(q[0]) === key(P[0]));
+  if (!rel.length) return null;
+  if (rel.some(([x, q]) => x.c == null || q[3] == null)) return {tot:null, rel};
+  return {tot:rel.reduce((s, [x, q]) => s + x.c * q[3], 0), rel};
+}
