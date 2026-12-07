@@ -146,11 +146,11 @@ details.sec .bd table{display:block;max-width:100%;overflow-x:auto;-webkit-overf
 details.sec .bd th,details.sec .bd td{min-width:64px}
 
 /* 0.21: dotación de la USVA en la ficha */
-.usva{border-radius:12px;padding:9px 12px;margin:0 0 10px;font-size:15px;border:1px solid var(--bd)}
+.usva{border-radius:12px;padding:8px 12px;margin:10px 0 0;font-size:14px;border:1px solid var(--bd);background:var(--sf2);color:var(--mut)}
 .usva .ln{margin-top:3px}.usva .sub{color:var(--mut,inherit);opacity:.8;font-size:13.5px}
 .usva a{display:inline-block;margin-top:5px;font-size:14px}
-.usva.si{border-color:color-mix(in srgb,var(--ok) 50%,var(--bd));background:color-mix(in srgb,var(--ok) 8%,var(--sf))}.usva.si>b{color:var(--ok)}
-.usva.no{border-color:color-mix(in srgb,var(--acc) 45%,var(--bd));background:color-mix(in srgb,var(--acc) 7%,var(--sf))}.usva.no>b{color:var(--acc)}
-.pchip.usv{border-color:var(--ok)}.pchip.usv b{color:var(--ok)}
+.usva b{color:var(--tx)}
+
+.pchip.usv b{color:var(--mut);font-weight:600}
 /* 0.22: aviso de existencias en la calculadora */
-.dw{margin-top:8px;color:var(--amb);font-weight:700;font-size:14.5px}
+.dw{margin-top:8px;color:var(--mut);font-size:14px}

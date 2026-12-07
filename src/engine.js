@@ -1,5 +1,5 @@
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.23, 07/12/2026";
+const VERSION = "0.24, 07/12/2026";
 const COPY = "© 2026 David Rodríguez Pérez. Todos los derechos reservados."; // 0.20: al pie del inicio y en Ajustes → Acerca de
 const $ = s => document.querySelector(s);
 const store = {
@@ -125,7 +125,7 @@ function viewHome(){
   h += "<h2>Por tipo de paciente</h2><div class=\"tgrid\">" + TYPES.map(t => '<a class="ttile" href="#t-' + t.n + '">' + numBox(t.n) + "<span>" + t.name + "</span></a>").join("") + "</div>";
   const rec = RECENT.map(id => BYID[id]).filter(Boolean).slice(0, 6);
   if (rec.length) h += "<h2>Recientes</h2>" + listHTML(rec, i => SECNAME[i.s], true);
-  h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a><a href="#revisar">Revisión</a><a href="#usva">Dotación USVA</a></div><div class="tiles">';
+  h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a><a href="#revisar">Revisión</a><a href="#usva">Dotación 90</a></div><div class="tiles">';
   const cnt = s => { const its = ITEMS.filter(i => i.s === s); return its.filter(i => i.ok).length + "/" + its.length; };
   h += SECTIONS.filter(s => s.id !== "patologias").map(s => '<a class="tile" href="#' + (s.link || "s-" + s.id) + '"><div><b>' + s.n + "</b><span>" + s.d + "</span></div>" + (s.link ? "" : "<em>" + cnt(s.id) + "</em>") + "</a>").join("");
   h += '</div><div class="foot">Chuletario SVA v' + VERSION + "<br>" + COPY + "</div>";
@@ -183,7 +183,7 @@ function viewDrugs(){
 function viewDrugsAZ(){
   setHead("Fármacos A-Z", true);
   const its = ITEMS.filter(i => i.k === "drug").sort((a, b) => a.t.localeCompare(b.t, "es"));
-  $("#main").innerHTML = '<div class="small" style="margin:0 2px 8px">' + its.length + ' fichas. <a href="#s-farmacos" id="backSheet">Volver a la hoja</a></div>' + listHTML(its, i => i.f.lines.map(l => (CATS.find(c => c[0] === l.cat) || [, ""])[1]).filter((v, k, a) => a.indexOf(v) === k).join(", ") + (usvaEstado(i.f.id) === "no" ? " · no la lleva la USVA" : ""), true);
+  $("#main").innerHTML = '<div class="small" style="margin:0 2px 8px">' + its.length + ' fichas. <a href="#s-farmacos" id="backSheet">Volver a la hoja</a></div>' + listHTML(its, i => i.f.lines.map(l => (CATS.find(c => c[0] === l.cat) || [, ""])[1]).filter((v, k, a) => a.indexOf(v) === k).join(", "), true);
   $("#backSheet").addEventListener("click", e => { e.preventDefault(); viewDrugs(); });
 }
 function sheetCard(d){
@@ -196,18 +196,19 @@ function sheetCard(d){
 let DRUG_TAB = "dosis";
 /* 0.21: qué lleva la USVA, según las hojas de dotación (src/data_usva.js) */
 const usvaCount = x => x.c == null ? "" : " ×" + x.c;
+/* 0.24: la dotación es secundaria. Va en gris al final de la pestaña Dosis, como referencia de la USVA 90 (la 93 lleva otra). */
 function usvaBox(f){
-  const its = usvaDe(f.id), nota = USVA_NOTA[f.id], st = usvaEstado(f.id);
-  if (st === "mochila") return '<div class="usva si"><b>En la mochila de la USVA</b>' + its.map(x => '<div class="ln">' + esc(x.n) + usvaCount(x) + ' <span class="sub">· ' + esc(x.g) + " · " + esc(x.u) + "</span></div>").join("") + (nota ? '<div class="ln">' + esc(nota) + "</div>" : "") + '<a href="#usva">Ver toda la dotación</a></div>';
-  if (st === "no") return '<div class="usva no"><b>' + esc(USVA_NO[f.id]) + '</b> El tratamiento sigue aquí como referencia. <a href="#usva">Ver la dotación</a></div>';
-  return '<div class="usva si"><b>En la USVA</b>, en el ampulario general (no va en la mochila).' + (nota ? " " + esc(nota) : "") + ' <a href="#usva">Ver la dotación</a></div>';
+  const its = usvaDe(f.id), nota = USVA_NOTA[f.id], st = usvaEstado(f.id), ver = ' <a href="#usva">Dotación de la 90</a>';
+  if (st === "mochila") return '<div class="usva si"><b>En la USVA 90</b>, en la mochila' + its.map(x => '<div class="ln">' + esc(x.n) + usvaCount(x) + ' <span class="sub">· ' + esc(x.g) + " · " + esc(x.u) + "</span></div>").join("") + (nota ? '<div class="ln">' + esc(nota) + "</div>" : "") + '<div class="ln">' + ver + "</div></div>";
+  if (st === "no") return '<div class="usva no"><b>USVA 90</b>: ' + esc(USVA_NO[f.id]) + ver + "</div>";
+  return '<div class="usva si"><b>En la USVA 90</b>, en el ampulario general.' + (nota ? " " + esc(nota) : "") + ver + "</div>";
 }
 function viewUsva(){
-  setHead("Dotación de la USVA", true);
+  setHead("Dotación de la USVA 90", true);
   const ubic = USVA.map(x => x.u).filter((v, i, a) => a.indexOf(v) === i);
   const amp = FICHAS.filter(f => usvaEstado(f.id) === "ampulario"), no = FICHAS.filter(f => usvaEstado(f.id) === "no");
-  let h = band(0, "Dotación de la USVA", USVA.length + " fármacos en la mochila", "") +
-    '<div class="card small">' + esc(USVA_FUENTE) + '. Lo que no va en la mochila está en el ampulario general de la unidad, salvo la ketamina (se coge del hospital) y la tenecteplasa (no se lleva).</div>';
+  let h = band(0, "Dotación de la USVA 90", USVA.length + " fármacos en la mochila", "") +
+    '<div class="card small">' + esc(USVA_FUENTE) + '. Es la de la USVA 90 de Tenerife; la 93 lleva otra. Es una referencia: el chuletario da el tratamiento lo lleves o no. Lo que no va en la mochila está en el ampulario general de la unidad, salvo la ketamina (se coge del hospital) y la tenecteplasa (no se lleva).</div>';
   ubic.forEach(u => {
     const its = USVA.filter(x => x.u === u);
     h += "<h2>" + esc(u) + "<small>" + its.length + "</small></h2><div class=\"list\">" + its.map(x => {
@@ -223,13 +224,12 @@ function viewUsva(){
 function usvaWarn(f, P, need, mezcla){
   const s = usvaStock(f.id, f.pres, P);
   if (!s || s.tot == null || !(need > s.tot + 1e-9)) return "";
-  return '<div class="dw">' + (mezcla ? "La mezcla lleva más de lo que va en la mochila" : "Pasa de lo que va en la mochila") + ": " + out(s.tot) + " " + P[2] +
+  return '<div class="dw">' + (mezcla ? "La mezcla lleva más de lo que va en la mochila de la 90" : "Más de lo que va en la mochila de la 90") + ": " + out(s.tot) + " " + P[2] +
     " (" + s.rel.map(([x, q]) => x.c + " × " + num(q[3]) + " " + P[2]).join(" + ") + "). Lo que falte, del ampulario general.</div>";
 }
 function drugBody(it, body){
   const f = it.f;
   let h = "";
-  h += usvaBox(f);
   if (f.pres && f.pres.length) h += '<div class="pres-l">' + f.pres.map(p => usvaPres(f.id, p[0]) ? '<span class="pchip usv" title="La lleva la USVA">' + p[0] + ' <b>· USVA</b></span>' : '<span class="pchip">' + p[0] + "</span>").join("") + "</div>";
   const hasCalc = (f.pres || []).some(p => p[1]) || f.perf || f.carga;
   const tabs = [["dosis","Dosis"]].concat(hasCalc ? [["calc","Calcular"]] : []).concat([["ficha","Ficha"]]);
@@ -242,7 +242,7 @@ function drugBody(it, body){
       P.innerHTML = (KG < 40 ? '<div class="banner"><b>Hoja de adulto.</b> Con ' + num(KG) + " kg usa dosificación pediátrica.</div>" : "") +
         f.lines.map(l => '<div class="card kx k' + (DRUG_TYPE_OVERRIDE[dname(l.d)] != null ? DRUG_TYPE_OVERRIDE[dname(l.d)] : DRUGCAT_TYPE[l.cat]) + '"><div class="dn">' + (l.label ? esc(l.label) : (CATS.find(c => c[0] === l.cat) || [, ""])[1]) + (l.d.p ? ' <span class="pres">' + l.d.p + "</span>" : "") + "</div>" +
           (l.label ? '<div class="pres">' + (CATS.find(c => c[0] === l.cat) || [, ""])[1] + "</div>" : "") + l.L.map(x => '<div class="ln">' + lineHTML(x) + "</div>").join("") + "</div>").join("") +
-        '<div class="src">Calculado a <b>' + num(KG) + " kg</b>. " + DRUG_SRC + "</div>";
+        '<div class="src">Calculado a <b>' + num(KG) + " kg</b>. " + DRUG_SRC + "</div>" + usvaBox(f);
     } else if (DRUG_TAB === "calc") drugCalc(f, P);
     else {
       const fi = f.ficha || {};
