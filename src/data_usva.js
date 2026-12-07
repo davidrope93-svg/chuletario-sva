@@ -1,10 +1,10 @@
-/* ---------- Dotación de fármacos de la USVA (0.21) ----------
+/* ---------- Dotación de fármacos de la USVA 90 de Tenerife (0.21; la 93 lleva otra) ----------
    Transcrita de las fotos de las hojas de la mochila circulatoria y del ampulario que pasó David el 07/12/2026.
    Cada elemento: {u: ubicación, n: tal cual en la hoja, g: qué es, c: número (null = ilegible en la foto),
                    f: id de la ficha del chuletario (o ""), p: texto de la presentación de la ficha que corresponde (o "")}.
    Lo que no aparece aquí puede ir en la nevera o en otra mochila: la app dice «no está en estas hojas», no «no lo lleva». */
 const USVA_FECHA = "07/12/2026";
-const USVA_FUENTE = "Hojas de dotación de la mochila circulatoria y del ampulario de la USVA (fotos del " + USVA_FECHA + ")";
+const USVA_FUENTE = "Hojas de dotación de la mochila circulatoria y del ampulario de la USVA 90 de Tenerife (fotos del " + USVA_FECHA + ")";
 const USVA = [
  {u:"Kit adrenalina", n:"Adrenalina", g:"Adrenalina 1 mg/1 mL", c:20, f:"adrenalina", p:"1 mg/1 mL"},
 

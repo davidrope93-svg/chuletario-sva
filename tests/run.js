@@ -390,7 +390,8 @@ t("dotación USVA: no quedan textos que la contradigan", () => {
    .forEach(re => yes(!re.test(all), "sigue: " + re));
 });
 t("dotación USVA: la ficha lo muestra y hay página propia", () => {
-  yes(/h \+= usvaBox\(f\);/.test(engine) && /else if \(h === "usva"\) viewUsva\(\)/.test(engine) && engine.includes('<a href="#usva">Dotación USVA</a>'), "falta el recuadro, la ruta o el enlace");
+  yes(/DRUG_SRC \+ "<\/div>" \+ usvaBox\(f\)/.test(engine) && /else if \(h === "usva"\) viewUsva\(\)/.test(engine) && engine.includes('<a href="#usva">Dotación 90</a>'), "falta el recuadro al final de Dosis, la ruta o el enlace");
+  yes(!/h \+= usvaBox\(f\);/.test(engine), "0.23: la dotación ya no va arriba de la ficha");
 });
 console.log((fail ? "✗ " : "✓ ") + ok + " pruebas bien" + (fail ? ", " + fail + " fallan" : ""));
 process.exit(fail ? 1 : 0);

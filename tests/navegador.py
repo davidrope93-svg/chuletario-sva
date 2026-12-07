@@ -173,11 +173,16 @@ async def main():
         a_val = await pg.evaluate("document.querySelector('[data-k=a]').value")
         prueba("pasar a la ISBAR rellena la evaluación", "Hipovolemia" in a_val and "ETCO2: 22" in a_val, a_val)
 
-        # ---------- dotación USVA (0.21) ----------
+        # ---------- dotación USVA 90 (0.21; en segundo plano desde la 0.23) ----------
         await ir("i-far-amiodarona")
-        prueba("la ficha dice que la USVA la lleva", await pg.evaluate("!!document.querySelector('.usva.si') && document.querySelector('.pchip.usv') !== null"))
+        await pg.click("#dTabs button[data-t='dosis']")
+        prueba("la ficha dice que la USVA 90 la lleva", await pg.evaluate("!!document.querySelector('.usva.si') && document.querySelector('.pchip.usv') !== null"))
+        prueba("0.23: la dotación va al final de Dosis, después de las dosis y la fuente",
+               await pg.evaluate("(() => { const u = document.querySelector('#dPane .usva'), s = document.querySelector('#dPane .src'); return !!(u && s && (s.compareDocumentPosition(u) & 4)); })()"))
         await ir("i-far-ketamina")
-        prueba("la ficha dice que no está en la dotación", await pg.evaluate("!!document.querySelector('.usva.no')"))
+        prueba("con una nota tuya, la ficha la dice en gris", await pg.evaluate("!!document.querySelector('.usva.no')"))
+        await ir("i-far-tenecteplasa")
+        prueba("0.23: si no está en la dotación y no hay nota, la ficha no dice nada", not await pg.evaluate("!!document.querySelector('.usva')"))
         await ir("usva")
         txt = await pg.evaluate("document.querySelector('#main').innerText")
         prueba("página de la dotación", "Ampulario · hoja 4" in txt and "Fichas que no están" in txt and not await desborda(), txt[:120])
