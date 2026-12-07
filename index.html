@@ -259,6 +259,14 @@ main{zoom:var(--z,1)}
 details.sec .bd table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 details.sec .bd th,details.sec .bd td{min-width:64px}
 
+/* 0.21: dotación de la USVA en la ficha */
+.usva{border-radius:12px;padding:9px 12px;margin:0 0 10px;font-size:15px;border:1px solid var(--bd)}
+.usva .ln{margin-top:3px}.usva .sub{color:var(--mut,inherit);opacity:.8;font-size:13.5px}
+.usva a{display:inline-block;margin-top:5px;font-size:14px}
+.usva.si{border-color:color-mix(in srgb,var(--ok) 50%,var(--bd));background:color-mix(in srgb,var(--ok) 8%,var(--sf))}.usva.si>b{color:var(--ok)}
+.usva.no{border-color:color-mix(in srgb,var(--acc) 45%,var(--bd));background:color-mix(in srgb,var(--acc) 7%,var(--sf))}.usva.no>b{color:var(--acc)}
+.pchip.usv{border-color:var(--ok)}.pchip.usv b{color:var(--ok)}
+
 </style>
 </head>
 <body>
@@ -557,7 +565,7 @@ const DRUGS = [
  {c:"antid", n:"Glucosa 50 %", p:"", L:[fx("40 mL (20 g). Antes tiamina 100 mg si enólico.")]},
  {c:"antid", n:"Glucagón", p:"1 mg", L:[fx('Hipoglucemia sin vía: 1 mg IM <span class="mx">(TMU 6.5 y ficha técnica de GlucaGen)</span>.'), {t:"kg", pre:"BB/BCC, IV:", d:[0.1], u:"mg", amp:1, aw:"viales"}]},
  {c:"antid", n:"Bicarbonato 1 M", p:"1 mEq/mL", L:[{t:"kg", d:[1,2], u:"mEq", conc:1, post:"(tricíclicos)"}, fx("HiperK: 50 mEq. Por VVP solo en PCR.")]},
- {c:"antid", n:"Calcio", p:"cloruro 10 %", L:[fx("Cloruro 10 %: 10 mL, solo vía central salvo PCR."), fx('<span class="mx hit">El SUC lleva cloruro cálcico, no gluconato. ERC 2025: 10 mL IV en la hiperpotasemia con cambios en el ECG; por VVP, vena gruesa, en 5-10 min (TMU, tabla 10.1-2; ERC, tabla 2; HUGCDN: más de 10 min si va diluido).</span>'), fx('<span class="w">Gluconato 10 % (no lo lleva el SUC): 10-20 mL en 5 min.</span>')]},
+ {c:"antid", n:"Calcio", p:"cloruro 10 %", L:[fx("Cloruro 10 %: 10 mL, solo vía central salvo PCR."), fx('<span class="mx hit">La USVA lleva cloruro y gluconato cálcico, una ampolla de cada (hoja de dotación, 12/2026). ERC 2025: 10 mL IV en la hiperpotasemia con cambios en el ECG; por VVP, vena gruesa, en 5-10 min (TMU, tabla 10.1-2; ERC, tabla 2; HUGCDN: más de 10 min si va diluido).</span>'), fx('<span class="w">Gluconato 10 %: 10-20 mL en 5 min.</span>')]},
  {c:"antid", n:"Insulina rápida", p:"100 UI/mL"+T, L:[fx("HiperK: 10 UI IV + 50 mL de glucosa 50 % (25 g)."), {t:"kg", pre:"HiperK con riesgo de hipoglucemia:", d:[0.1], u:"UI", cap:10, post:"+ 100 mL de glucosa 50 % (50 g)"}, {t:"kg", pre:"CAD o EHH, bolo (solo con K ≥ 3,5):", d:[0.15], u:"UI", post:"y después perfusión de 50 UI en 500 mL de SSF a 60 mL/h (6 UI/h)"}, fx('<span class="mx hit">Lo lleva el SUC.</span>')]},
  {c:"antid", n:"Cloruro potásico", p:"1 M (1 mEq/mL)", L:[fx("HipoK grave: 20 mEq = 20 mL en 500 mL de SSF, en 1-2 h (10-20 mEq/h). Nunca en bolo fuera de la PCR."), fx("PCR hipopotasémica (ERC): 20 mmol = 20 mL en 2-3 min; luego 10 mmol = 10 mL en 2 min."), fx('<span class="mx hit">Lo lleva el SUC (ampolla 1 M, pendiente de confirmar en la unidad).</span>')]},
  {c:"antid", n:"Atropina (organofosforados)", p:"1 mg/mL", L:[fx("2 mg, luego 1 mg c/5 min."), fx('<span class="w">El SUC no lleva pralidoxima.</span>')]},
@@ -996,7 +1004,7 @@ const FICHA_TXT = {
  "amiodarona": {
   indic:"<ul><li><b>FV o TVSP</b> que persiste tras 3 descargas; otra dosis tras la 5.ª.</li><li><b>Taquicardia con pulso inestable</b> en la que falla la cardioversión, antes de volver a intentarla.</li><li><b>Taquicardia regular de QRS ancho estable</b>, y FA con insuficiencia cardiaca.</li><li>Arritmias supraventriculares y ventriculares, incluidas las de la preexcitación.</li></ul>",
   contra:"<ul><li>Hipersensibilidad al yodo (salvo en la PCR).</li><li>Shock cardiogénico.</li><li>BAV de 2.º o 3.er grado y bradicardia sinusal sin marcapasos.</li><li><b>Precaución</b>: hipopotasemia e hipomagnesemia (corrígelas), disfunción sinusal, enfermedad pulmonar o hepática grave, disfunción tiroidea, edad avanzada y otros antiarrítmicos.</li></ul>",
-  obs:"<ul><li><b>PCR</b>: tu hoja, 300 mg = 6 mL completados a 20 mL con SG 5%, en bolo.</li><li><b>Con pulso</b>: tu hoja, 300 mg en 50 mL de SG 5%; en 10-20 min si es inestable y en 20-60 min si es estable. Después, 900 mg en 24 h.</li><li>Por razones galénicas, no la diluyas por debajo de 600 mg/L<sup class=\"s\">†</sup>.</li><li>Fuera de la PCR, no repitas un bolo IV directo antes de 15 min<sup class=\"s\">†</sup>.</li><li><b>Material</b>: sistema opaco y sin PVC (DEHP<sup class=\"s\">†</sup>). Protégela de la luz.</li><li><b>Vía</b>: catéter grueso, por el riesgo de flebitis. Evita la extravasación.</li><li><b>Efectos adversos</b>: hipotensión (la más frecuente), bradicardia, bloqueos, QT largo con arritmias ventriculares, flebitis, náuseas, hepatotoxicidad y anafilaxia.</li><li><b>Interacciones</b>: suma QT con antiarrítmicos de clase I, tricíclicos, macrólidos, quinolonas, azoles, haloperidol, levomepromazina, ondansetrón y sotalol. Los diuréticos y los corticoides, al bajar el potasio, aumentan el riesgo de torsade. Potencia β-bloqueantes y antagonistas del calcio. Sube los niveles de digoxina, anticoagulantes orales, estatinas y fentanilo.</li><li>La USVA 4390 lleva también verapamilo, diltiazem, metoprolol, digoxina y flecainida (tus notas).</li></ul>",
+  obs:"<ul><li><b>PCR</b>: tu hoja, 300 mg = 6 mL completados a 20 mL con SG 5%, en bolo.</li><li><b>Con pulso</b>: tu hoja, 300 mg en 50 mL de SG 5%; en 10-20 min si es inestable y en 20-60 min si es estable. Después, 900 mg en 24 h.</li><li>Por razones galénicas, no la diluyas por debajo de 600 mg/L<sup class=\"s\">†</sup>.</li><li>Fuera de la PCR, no repitas un bolo IV directo antes de 15 min<sup class=\"s\">†</sup>.</li><li><b>Material</b>: sistema opaco y sin PVC (DEHP<sup class=\"s\">†</sup>). Protégela de la luz.</li><li><b>Vía</b>: catéter grueso, por el riesgo de flebitis. Evita la extravasación.</li><li><b>Efectos adversos</b>: hipotensión (la más frecuente), bradicardia, bloqueos, QT largo con arritmias ventriculares, flebitis, náuseas, hepatotoxicidad y anafilaxia.</li><li><b>Interacciones</b>: suma QT con antiarrítmicos de clase I, tricíclicos, macrólidos, quinolonas, azoles, haloperidol, levomepromazina, ondansetrón y sotalol. Los diuréticos y los corticoides, al bajar el potasio, aumentan el riesgo de torsade. Potencia β-bloqueantes y antagonistas del calcio. Sube los niveles de digoxina, anticoagulantes orales, estatinas y fentanilo.</li><li>La USVA lleva también verapamilo (Manidón), metoprolol (Beloken), digoxina y flecainida (Apocard) (hoja de dotación de la USVA, 12/2026); el diltiazem no está en sus hojas.</li></ul>",
   ysite:"<p><b>Incompatible en Y</b> (TMU): aciclovir, aminofilina, ampicilina, azitromicina, <b>bicarbonato sódico</b>, bivalirudina, cefotaxima, cefotetan, ceftazidima, dantroleno, dexametasona, <b>diazepam</b>, <b>digoxina</b>, ertapenem, fenitoína, fenobarbital, foscarnet, fosfenitoína, ganciclovir, <b>heparina</b>, <b>hidrocortisona</b>, imipenem, ketorolaco, levofloxacino, meropenem, micafungina, piperacilina-tazobactam, ranitidina, tigeciclina, tiopental, trimetoprim-sulfametoxazol y <b>verapamilo</b>.</p><p>No mezcles otros fármacos en el suero de la perfusión<sup class=\"s\">†</sup>.</p>",
   sueros:"<p><b>Solo SG 5%</b> (TMU, CHUIMI, protocolo de RCP y ficha técnica<sup class=\"s\">†</sup>). El TMU la considera incompatible con las soluciones salinas.</p><p class=\"w\">Discrepancia: HUGCDN diluye el bolo en 100 mL de SSF.</p>",
   embarazo:"<p><b>Embarazo</b>: categoría D. Evítala si puedes, sobre todo en el primer trimestre: tiene efectos fetales y es teratógena. Afecta al tiroides fetal<sup class=\"s\">†</sup>. Solo si el beneficio supera el riesgo.</p><p><b>Lactancia</b>: contraindicada, por el paso de yodo a la leche<sup class=\"s\">†</sup>.</p>",
@@ -1015,7 +1023,7 @@ const FICHA_TXT = {
  "adenosina": {
   indic:"<ul><li><b>TPSV</b>, incluidas las del WPW: responde el 95%. Tras las maniobras vagales.</li><li><b>Diagnóstico</b>: ayuda a distinguir una TSV con aberrancia de una TV.</li><li><b>TPSV de la gestante</b>: es de primera elección.</li></ul>",
   contra:"<ul><li><span class=\"w\">FA con WPW</span>: puede acelerar la respuesta ventricular.</li><li>BAV, enfermedad del seno o bradicardia, salvo con marcapasos que funcione.</li><li>Hipotensión grave o hipovolemia no corregida.</li><li><span class=\"w\">Asma bronquial</span> (protocolo de RCP). El TMU lo pone como precaución, junto a la EPOC.</li><li><b>Precaución</b>: insuficiencia cardiaca descompensada, disfunción autonómica, estenosis carotídea significativa, derrame pericárdico grave, SCA y tratamiento con nicotina.</li><li><b>Mitad de dosis</b> por vía central, con dipiridamol y en el trasplantado cardiaco.</li></ul>",
-  obs:"<ul><li><b>Administración</b>: sin diluir, en bolo muy rápido (2 s), por una vena gruesa y proximal. Lava enseguida con 10-20 mL de SSF y eleva el brazo.</li><li>Monitor y desfibrilador conectados. Registra el ECG durante la administración<sup class=\"s\">†</sup>.</li><li>Avisa al paciente: la sensación es desagradable y dura segundos<sup class=\"s\">*</sup>.</li><li><b>Efectos adversos</b>: rubefacción, cefalea, náuseas, disnea, dolor torácico, bradicardia, pausa sinusal o asistolia transitorias, BAV, extrasístoles, QT largo con torsade, FA rápida (sobre todo en el WPW) y broncoespasmo en el asma o la EPOC.</li><li><span class=\"w\">La atropina no revierte sus efectos</span>; la aminofilina sí (100 mg en perfusión lenta).</li><li><b>Interacciones</b>: el dipiridamol la potencia; teofilina y otras xantinas la anulan; con carbamazepina, BAV prolongado; con digoxina o verapamilo, riesgo de arritmias.</li><li>Dura menos de 30 s. <span class=\"w\">No la guardes en nevera.</span></li><li>Si no funciona, la USVA 4390 lleva verapamilo, diltiazem, metoprolol, digoxina y flecainida (tus notas).</li></ul>",
+  obs:"<ul><li><b>Administración</b>: sin diluir, en bolo muy rápido (2 s), por una vena gruesa y proximal. Lava enseguida con 10-20 mL de SSF y eleva el brazo.</li><li>Monitor y desfibrilador conectados. Registra el ECG durante la administración<sup class=\"s\">†</sup>.</li><li>Avisa al paciente: la sensación es desagradable y dura segundos<sup class=\"s\">*</sup>.</li><li><b>Efectos adversos</b>: rubefacción, cefalea, náuseas, disnea, dolor torácico, bradicardia, pausa sinusal o asistolia transitorias, BAV, extrasístoles, QT largo con torsade, FA rápida (sobre todo en el WPW) y broncoespasmo en el asma o la EPOC.</li><li><span class=\"w\">La atropina no revierte sus efectos</span>; la aminofilina sí (100 mg en perfusión lenta).</li><li><b>Interacciones</b>: el dipiridamol la potencia; teofilina y otras xantinas la anulan; con carbamazepina, BAV prolongado; con digoxina o verapamilo, riesgo de arritmias.</li><li>Dura menos de 30 s. <span class=\"w\">No la guardes en nevera.</span></li><li>Si no funciona, la USVA lleva verapamilo (Manidón), metoprolol (Beloken), digoxina y flecainida (Apocard) (hoja de dotación de la USVA, 12/2026); el diltiazem no está en sus hojas.</li></ul>",
   ysite:"<p>Va sola, en bolo rápido, y se lava con SSF. La ficha técnica no describe incompatibilidades<sup class=\"s\">†</sup>.</p>",
   sueros:"<p>No se diluye. Lavado con 10-20 mL de SSF.</p>",
   embarazo:"<p><b>Embarazo</b>: categoría C (TMU). Aun así, el TMU la mantiene de primera elección en la TPSV de la gestante. La ficha técnica pide reservarla para cuando el beneficio compense el riesgo<sup class=\"s\">†</sup>.</p><p><b>Lactancia</b>: la ficha técnica desaconseja usarla durante la lactancia; si es imprescindible, plantea otra alimentación para el niño<sup class=\"s\">†</sup>.</p>",
@@ -1042,7 +1050,7 @@ const FICHA_TXT = {
  "magnesio": {
   indic:"<ul><li><b>Torsade de pointes</b>.</li><li><b>Asma grave</b> que no responde tras 1 h de broncodilatador intensivo, o asma de riesgo vital.</li><li><b>Preeclampsia y eclampsia</b>: de elección para tratar y prevenir las convulsiones.</li><li><b>Hipomagnesemia grave</b>, que puede acompañar a la hipocalcemia.</li></ul>",
   contra:"<ul><li>Insuficiencia renal grave<sup class=\"s\">†</sup>. Controla la función renal.</li><li>La ficha técnica añade: insuficiencia hepática, taquicardia, insuficiencia cardiaca, lesión miocárdica, infarto y uso con quinidina<sup class=\"s\">†</sup>. La misma ficha recoge su uso en la torsade de pointes y la eclampsia<sup class=\"s\">†</sup>.</li><li><span class=\"w\">No lo pongas junto con sales de calcio</span> (protocolo de RCP).</li></ul>",
-  obs:"<ul><li><b>Presentación</b>: ampolla de 1,5 g en 10 mL (150 mg/mL; 12 mEq de magnesio).</li><li><b>Torsade de pointes</b>: tu hoja, 2 g en 100 mL en 10-20 min. El protocolo de RCP lo diluye en unos 90 mL y lo pasa en 20 min; en la PCR, 2 g en bolo sin diluir en 2 min.</li><li><b>Asma</b>: el TMU pone 2 g en 100 mL de SG 5% en 20 min.</li><li><span class=\"w\">La inyección rápida puede dar una hipermagnesemia letal.</span> Fuera de la torsade de pointes y la eclampsia, la ficha técnica no pasa de 2 g/h<sup class=\"s\">†</sup>.</li><li><b>Efectos adversos</b>: sofoco, mareo, hipotensión, bradipnea y disnea. Signos de hipermagnesemia: hiporreflexia y depresión respiratoria.</li><li>Si aparece hipermagnesemia, el antídoto es el calcio IV<sup class=\"s\">*</sup>. La USVA lleva cloruro cálcico, no gluconato (tus notas).</li></ul>",
+  obs:"<ul><li><b>Presentación</b>: ampolla de 1,5 g en 10 mL (150 mg/mL; 12 mEq de magnesio).</li><li><b>Torsade de pointes</b>: tu hoja, 2 g en 100 mL en 10-20 min. El protocolo de RCP lo diluye en unos 90 mL y lo pasa en 20 min; en la PCR, 2 g en bolo sin diluir en 2 min.</li><li><b>Asma</b>: el TMU pone 2 g en 100 mL de SG 5% en 20 min.</li><li><span class=\"w\">La inyección rápida puede dar una hipermagnesemia letal.</span> Fuera de la torsade de pointes y la eclampsia, la ficha técnica no pasa de 2 g/h<sup class=\"s\">†</sup>.</li><li><b>Efectos adversos</b>: sofoco, mareo, hipotensión, bradipnea y disnea. Signos de hipermagnesemia: hiporreflexia y depresión respiratoria.</li><li>Si aparece hipermagnesemia, el antídoto es el calcio IV<sup class=\"s\">*</sup>. La USVA lleva cloruro y gluconato cálcico, una ampolla de cada (hoja de dotación de la USVA, 12/2026).</li></ul>",
   ysite:"<p class=\"w\">Las fuentes difieren con el calcio. HUGCDN lo da compatible en Y y en dilución con calcio y cloruro potásico. El protocolo de RCP dice que no se ponga con sales de calcio, y la ficha técnica describe precipitado con calcio<sup class=\"s\">†</sup>.</p><p>También precipita con bicarbonatos y carbonatos, fosfatos, succinato de hidrocortisona, fosfato de clindamicina, polimixina B, procaína y salicilatos<sup class=\"s\">†</sup>.</p><p><b>Incompatible en Y con diazepam</b> (TMU, monografía de diazepam).</p>",
   sueros:"<p>SSF o SG 5% (protocolo de RCP, HUGCDN y ficha técnica<sup class=\"s\">†</sup>). El TMU lo diluye en SG 5%.</p>",
   embarazo:"<p><b>Embarazo</b>: en la preeclampsia y la eclampsia es el fármaco de elección. Si pasa de 5-7 días, puede dar hipocalcemia y desmineralización fetal. No lo infundas en las 2 h previas al parto: el recién nacido puede nacer con depresión neuromuscular o respiratoria. Vigila TA, FR y reflejos<sup class=\"s\">†</sup>.</p><p><b>Lactancia</b>: pasa a la leche; la ficha técnica recomienda suspender el tratamiento<sup class=\"s\">†</sup>.</p>",
@@ -1059,7 +1067,7 @@ const FICHA_TXT = {
   src:"IGESAN, protocolo de SCA, apdo. 6.4.1 y anexo 11.9 · TMU, cap. 1.9 (doble antiagregación, tabla 1.9-2) · Tus notas del SUC (AAS y ticagrelor) · Fichas técnicas de Adiro 300 mg, CIMA 62824, e Inyesprin 900 mg, CIMA 51209 (†)."
  },
  "p2y12": {
-  indic:"<ul><li><b>SCA</b>: segundo antiagregante, junto al AAS.</li><li><b>Ticagrelor o prasugrel</b>: de elección. Actúan antes, son más potentes y dan mejores resultados clínicos.</li><li><b>Clopidogrel</b>: si va a fibrinólisis, si necesita anticoagulación oral indefinida o si ticagrelor y prasugrel están contraindicados. También es el P2Y12 de elección si ya tomaba anticoagulantes orales, y sustituye al AAS en la alergia a este.</li><li>En el SUC, la antiagregación extrahospitalaria es AAS + ticagrelor (tus notas). En el SCASEST de muy alto riesgo se da ticagrelor aunque no se active el Codican (tus notas). <span class=\"w\">No consta en tus notas que la USVA lleve prasugrel ni clopidogrel.</span></li></ul>",
+  indic:"<ul><li><b>SCA</b>: segundo antiagregante, junto al AAS.</li><li><b>Ticagrelor o prasugrel</b>: de elección. Actúan antes, son más potentes y dan mejores resultados clínicos.</li><li><b>Clopidogrel</b>: si va a fibrinólisis, si necesita anticoagulación oral indefinida o si ticagrelor y prasugrel están contraindicados. También es el P2Y12 de elección si ya tomaba anticoagulantes orales, y sustituye al AAS en la alergia a este.</li><li>En el SUC, la antiagregación extrahospitalaria es AAS + ticagrelor (tus notas). En el SCASEST de muy alto riesgo se da ticagrelor aunque no se active el Codican (tus notas). La USVA lleva también clopidogrel 75 y 300 mg y prasugrel (Efient) (hoja de dotación de la USVA, 12/2026).</li></ul>",
   contra:"<ul><li><b>Los tres</b>: hemorragia activa e insuficiencia hepática grave<sup class=\"s\">†</sup>.</li><li><b>Ticagrelor</b>: antecedente de hemorragia intracraneal; inhibidores potentes del CYP3A4 (ketoconazol, claritromicina, ritonavir)<sup class=\"s\">†</sup>.</li><li><b>Prasugrel</b>: <span class=\"w\">ictus o AIT previos</span>.</li><li><b>Clopidogrel</b>: más sangrado si se asocia a AAS, heparina o inhibidores de la GP IIb/IIIa.</li></ul>",
   obs:"<ul><li>Todos por vía oral, en dosis de carga.</li><li>Tras la fibrinólisis, el TMU ajusta la carga de clopidogrel a la edad: 300 mg por debajo de 75 años y 75 mg por encima.</li><li>Prasugrel: el TMU baja el mantenimiento a 5 mg/día si pasa de 75 años o pesa menos de 60 kg.</li><li>Si no puede tomar nada por boca, la alternativa IV es el cangrelor. <span class=\"w\">No consta en tus notas que la USVA lo lleve.</span></li></ul>",
   ysite:"",
@@ -1237,7 +1245,7 @@ const FICHA_TXT = {
  "broncodilatadores": {
   indic:"<ul><li><b>Broncoespasmo</b> en el asma y la EPOC agudizados. El salbutamol es la base. El ipratropio se suma en la crisis moderada o grave; solo no sirve como tratamiento inicial del broncoespasmo agudo<sup class=\"s\">†</sup>.</li><li><b>Anafilaxia con broncoespasmo</b>, siempre después de la adrenalina IM. Si el paciente toma β-bloqueante la respuesta puede ser incompleta: añade ipratropio, también en la misma nebulización.</li><li><b>Hiperpotasemia moderada o grave</b>: salbutamol nebulizado como complemento de insulina y glucosa. <span class=\"w\">Nunca solo</span>: rinde menos con β-bloqueantes no selectivos y en la enfermedad renal terminal.</li><li><b>Salbutamol IV</b>: solo si no responde a la vía inhalada o está en ventilación mecánica.</li></ul>",
   contra:"<ul><li>Hipersensibilidad. En el ipratropio, también a la atropina o sus derivados<sup class=\"s\">†</sup>.</li><li>Salbutamol: precaución en cardiopatía isquémica, arritmias, insuficiencia cardiaca grave y tirotoxicosis (IGESAN)<sup class=\"s\">†</sup>. En la hiperpotasemia, el TMU no lo usa si hay enfermedad coronaria o taquiarritmia.</li><li>Ipratropio: precaución si hay predisposición al glaucoma de ángulo estrecho y en la obstrucción urinaria (hiperplasia prostática)<sup class=\"s\">†</sup>.</li><li>No uses salbutamol para frenar un parto prematuro ni una amenaza de aborto<sup class=\"s\">†</sup>.</li></ul>",
-  obs:"<ul><li><b>Nebulización</b> con O2 a 6-8 L/min. Salbutamol 5 mg y ipratropio 0,5 mg, cada uno en 3 mL de SSF; pueden ir juntos (TMU).</li><li><b>Asma</b> (TMU): salbutamol cada 20 min hasta 3 dosis en la 1.ª hora; ipratropio cada 30 min hasta 3 dosis. En la crisis grave, 10-15 mg de salbutamol en nebulización continua durante 1 h.</li><li><b>Anafilaxia</b> (IGESAN): salbutamol 5-10 mg en 3 mL de SSF, en unos 20 min.</li><li><b>EPOC con acidosis o hipercapnia</b>: nebuliza con aire comprimido, no con O2 (TMU).</li><li><b>Hiperpotasemia</b>: salbutamol 10-20 mg nebulizado (ERC 2025; el TMU lo diluye en 4 mL de SSF). El TMU le da inicio a los 30 min y 2 h de efecto; la ERC, 4-6 h para insulina y salbutamol, con rebote después.</li><li><b>Salbutamol IV</b> (IGESAN): ampolla de 0,5 mg en 50 mL de SSF o SG 5% = 10 µg/mL. Empieza a 5 µg/min y sube cada 15-30 min según respuesta y FC, hasta 10-20 µg/min. Dale con O2, sobre todo si hay hipoxia.</li><li><b>Efectos adversos</b>: temblor, taquicardia, palpitaciones, cefalea y calambres. <span class=\"w\">Hipopotasemia, a veces grave</span>, con la vía nebulizada o IV; más si sumas corticoides, diuréticos o hipoxia. Hiperglucemia<sup class=\"s\">†</sup>. Por vía IV, acidosis láctica (IGESAN).</li><li><span class=\"w\">Que la nebulización no llegue a los ojos</span>: salbutamol e ipratropio nebulizados han dado glaucoma agudo de ángulo cerrado. Usa boquilla o mascarilla<sup class=\"s\">†</sup>.</li><li>Broncoespasmo paradójico con el ipratropio: suspéndelo<sup class=\"s\">†</sup>.</li><li>Existen monodosis combinadas de ipratropio 0,5 mg y salbutamol 2,5 mg (CIMA). No consta en tus notas que la USVA las lleve.</li></ul>",
+  obs:"<ul><li><b>Nebulización</b> con O2 a 6-8 L/min. Salbutamol 5 mg y ipratropio 0,5 mg, cada uno en 3 mL de SSF; pueden ir juntos (TMU).</li><li><b>Asma</b> (TMU): salbutamol cada 20 min hasta 3 dosis en la 1.ª hora; ipratropio cada 30 min hasta 3 dosis. En la crisis grave, 10-15 mg de salbutamol en nebulización continua durante 1 h.</li><li><b>Anafilaxia</b> (IGESAN): salbutamol 5-10 mg en 3 mL de SSF, en unos 20 min.</li><li><b>EPOC con acidosis o hipercapnia</b>: nebuliza con aire comprimido, no con O2 (TMU).</li><li><b>Hiperpotasemia</b>: salbutamol 10-20 mg nebulizado (ERC 2025; el TMU lo diluye en 4 mL de SSF). El TMU le da inicio a los 30 min y 2 h de efecto; la ERC, 4-6 h para insulina y salbutamol, con rebote después.</li><li><b>Salbutamol IV</b> (IGESAN): ampolla de 0,5 mg en 50 mL de SSF o SG 5% = 10 µg/mL. Empieza a 5 µg/min y sube cada 15-30 min según respuesta y FC, hasta 10-20 µg/min. Dale con O2, sobre todo si hay hipoxia.</li><li><b>Efectos adversos</b>: temblor, taquicardia, palpitaciones, cefalea y calambres. <span class=\"w\">Hipopotasemia, a veces grave</span>, con la vía nebulizada o IV; más si sumas corticoides, diuréticos o hipoxia. Hiperglucemia<sup class=\"s\">†</sup>. Por vía IV, acidosis láctica (IGESAN).</li><li><span class=\"w\">Que la nebulización no llegue a los ojos</span>: salbutamol e ipratropio nebulizados han dado glaucoma agudo de ángulo cerrado. Usa boquilla o mascarilla<sup class=\"s\">†</sup>.</li><li>Broncoespasmo paradójico con el ipratropio: suspéndelo<sup class=\"s\">†</sup>.</li><li>Existen monodosis combinadas de ipratropio 0,5 mg y salbutamol 2,5 mg (CIMA): la USVA lleva 2 de Combiprasal, además de ipratropio de 250 y 500 µg y budesonida nebulizada (hoja de dotación de la USVA, 12/2026).</li></ul>",
   ysite:"<p>La ficha técnica del salbutamol solo admite diluirlo en SSF<sup class=\"s\">†</sup>; el TMU lo mezcla con ipratropio en la misma nebulización.</p><p>Ipratropio: no en el mismo nebulizador que un cromoglicato con cloruro de benzalconio, porque precipita<sup class=\"s\">†</sup>.</p><p>No añadas broncodilatadores a una nebulización de bicarbonato (TMU, tabla de antídotos).</p><p>Salbutamol IV: sin datos de compatibilidad en Y en tus fuentes.</p>",
   sueros:"<p>Nebulización: SSF. Volumen final: 3 mL (TMU), 2-2,5 mL (ficha técnica del salbutamol) o 2-4 mL (ficha técnica del ipratropio)<sup class=\"s\">†</sup>.</p><p>Salbutamol IV: SSF o SG 5% (IGESAN).</p>",
   embarazo:"<p><b>Salbutamol</b>: solo si el beneficio supera el riesgo; en animales hubo toxicidad reproductiva. Probablemente pasa a la leche<sup class=\"s\">†</sup>. El TMU trata la crisis asmática de la gestante igual, con SpO2 por encima del 95%.</p><p><b>Ipratropio</b>: seguridad no establecida; precaución, sobre todo en el primer trimestre. Es improbable que llegue al lactante en cantidad relevante<sup class=\"s\">†</sup>.</p>",
@@ -1247,7 +1255,7 @@ const FICHA_TXT = {
  "corticoides": {
   indic:"<ul><li><b>Asma</b> moderada o grave, en la 1.ª hora: el efecto empieza a las 4-6 h. <b>EPOC</b> agudizada con criterios de gravedad (TMU).</li><li><b>Anafilaxia y angioedema histaminérgico</b>, después de la adrenalina, para las demás manifestaciones y la posible reacción bifásica (TMU; IGESAN). <span class=\"w\">No sirven en el angioedema por bradicinina</span> (hereditario o por IECA) (TMU).</li><li><b>Insuficiencia suprarrenal aguda</b>: hidrocortisona (TMU; IGESAN).</li><li><b>Hipoglucemia refractaria</b>: hidrocortisona 100 mg IV (TMU).</li><li>Paciente con corticoides crónicos en sepsis o shock: dosis de estrés de hidrocortisona (TMU, insuficiencia suprarrenal).</li></ul>",
   contra:"<ul><li>En la urgencia, la ficha técnica de la hidrocortisona solo excluye la hipersensibilidad. Fuera de ella, evita: úlcera péptica, trastorno psiquiátrico, glaucoma, queratitis herpética, tuberculosis, micosis sistémica, varicela o herpes y vacunas vivas recientes<sup class=\"s\">†</sup>.</li><li>Metilprednisolona: infección sistémica por hongos, vía intratecal o epidural y vacunas vivas si la dosis es inmunosupresora<sup class=\"s\">†</sup>.</li><li>Precaución: diabetes, HTA, insuficiencia cardiaca y epilepsia. Los pulsos IV de metilprednisolona a dosis altas pueden dar arritmias y parada (IGESAN).</li></ul>",
-  obs:"<ul><li><b>Metilprednisolona</b>: reconstituye el polvo con su disolvente. Hasta 250 mg, IV en al menos 5 min; por encima de 250 mg, en al menos 30 min<sup class=\"s\">†</sup>.</li><li><b>Dosis de las fuentes (metilprednisolona)</b>: asma grave, 1-2 mg/kg IV, 80-125 mg (TMU); anafilaxia, 125 mg IV (TMU) o 1-2 mg/kg IV lento (IGESAN); urticaria con angioedema, 1 mg/kg IM o IV (TMU). La ficha técnica sube a 250-500 mg en el estatus asmático<sup class=\"s\">†</sup>.</li><li><b>Hidrocortisona</b>: IV lenta (1-10 min) o IM<sup class=\"s\">†</sup>. Anafilaxia: 100 mg IV lento (IGESAN, anafilaxia); la guía de trauma de IGESAN da 100 mg/2-6 h o 500 mg/6-8 h. Insuficiencia suprarrenal: 100 mg IV y luego 50 mg/6 h (TMU); IGESAN la diluye en 100 mL de SSF en 15 min.</li><li><b>Viales de hidrocortisona</b>: comprueba cuál lleva la unidad. Actocortina se vende como 75 mg y 373 mg, cantidades expresadas en hidrocortisona<sup class=\"s\">†</sup>; hay genéricos de 100 mg (CIMA). IGESAN habla de viales de 100 y 500 mg.</li><li><b>Equivalencia</b>: 1 mg de prednisona = 0,8 mg de metilprednisolona (TMU).</li><li><b>Efectos adversos agudos</b>: hiperglucemia, HTA, retención de sodio, hipopotasemia y alteraciones psiquiátricas; parestesias con la hidrocortisona IV (IGESAN).</li></ul>",
+  obs:"<ul><li><b>Metilprednisolona</b>: reconstituye el polvo con su disolvente. Hasta 250 mg, IV en al menos 5 min; por encima de 250 mg, en al menos 30 min<sup class=\"s\">†</sup>.</li><li><b>Dosis de las fuentes (metilprednisolona)</b>: asma grave, 1-2 mg/kg IV, 80-125 mg (TMU); anafilaxia, 125 mg IV (TMU) o 1-2 mg/kg IV lento (IGESAN); urticaria con angioedema, 1 mg/kg IM o IV (TMU). La ficha técnica sube a 250-500 mg en el estatus asmático<sup class=\"s\">†</sup>.</li><li><b>Hidrocortisona</b>: IV lenta (1-10 min) o IM<sup class=\"s\">†</sup>. Anafilaxia: 100 mg IV lento (IGESAN, anafilaxia); la guía de trauma de IGESAN da 100 mg/2-6 h o 500 mg/6-8 h. Insuficiencia suprarrenal: 100 mg IV y luego 50 mg/6 h (TMU); IGESAN la diluye en 100 mL de SSF en 15 min.</li><li><b>Viales de hidrocortisona</b>: la USVA lleva Actocortina de 75 y de 375 mg (hoja de dotación de la USVA, 12/2026). Actocortina se vende como 75 mg y 373 mg, cantidades expresadas en hidrocortisona<sup class=\"s\">†</sup>; hay genéricos de 100 mg (CIMA). IGESAN habla de viales de 100 y 500 mg.</li><li><b>Equivalencia</b>: 1 mg de prednisona = 0,8 mg de metilprednisolona (TMU).</li><li><b>Efectos adversos agudos</b>: hiperglucemia, HTA, retención de sodio, hipopotasemia y alteraciones psiquiátricas; parestesias con la hidrocortisona IV (IGESAN).</li></ul>",
   ysite:"<p><b>Metilprednisolona</b>: mejor sola por su vía. Físicamente incompatible con gluconato cálcico, rocuronio, vecuronio, cisatracurio, glicopirrolato y propofol<sup class=\"s\">†</sup>. El TMU también la da incompatible en Y con diazepam y haloperidol.</p><p><b>Hidrocortisona</b>: la ficha técnica no la mezcla con nada<sup class=\"s\">†</sup>. El TMU la da incompatible en Y con diazepam y haloperidol. El succinato de hidrocortisona precipita con el sulfato de magnesio (ficha técnica del magnesio)<sup class=\"s\">†</sup>.</p>",
   sueros:"<p>Metilprednisolona en perfusión: SG 5%, SSF o glucosalino<sup class=\"s\">†</sup>.</p><p>Hidrocortisona: SSF (IGESAN).</p>",
   embarazo:"<p><b>Metilprednisolona</b>: atraviesa la placenta. Úsala si el beneficio lo justifica; si la dosis fue alta, vigila insuficiencia suprarrenal en el recién nacido<sup class=\"s\">†</sup>. El TMU trata la crisis asmática de la gestante igual, con corticoides.</p><p><b>Hidrocortisona</b>: atraviesa la placenta; la ficha técnica no la recomienda en el embarazo. Pasa a la leche; con dosis de hasta 160 mg/día es poco probable que afecte al lactante<sup class=\"s\">†</sup>.</p>",
@@ -1266,7 +1274,7 @@ const FICHA_TXT = {
  "diazepam": {
   indic:"<ul><li><b>Crisis convulsiva y estatus epiléptico</b>: benzodiacepina de primera línea (TMU).</li><li>Agitación psicomotriz y delirium por abstinencia de alcohol o drogas (TMU).</li><li>Convulsiones por tóxicos, como los tricíclicos, y la abstinencia que desencadena la naloxona (TMU).</li><li>Ansiedad en el SCA que persiste tras la morfina: 5 mg VO (protocolo de SCA).</li></ul>",
   contra:"<ul><li>Miastenia gravis, insuficiencia respiratoria grave, apnea del sueño e insuficiencia hepática grave<sup class=\"s\">†</sup>.</li><li>Glaucoma agudo de ángulo estrecho (TMU).</li><li>Menores de 12 años, salvo el estatus epiléptico; en neonatos, nunca<sup class=\"s\">†</sup>. Contiene alcohol bencílico (protocolo de RCP).</li><li>Precaución: ancianos, hipovolemia, otros depresores del SNC, patología pulmonar y enfermedad renal o hepática avanzada (TMU).</li></ul>",
-  obs:"<ul><li><b>Presentación</b>: ampolla 10 mg/2 mL (5 mg/mL).</li><li><b>Preparación</b>: el protocolo de RCP y el TMU diluyen 1 ampolla con 8 mL de SSF o SG = 1 mg/mL. <span class=\"w\">La ficha técnica de Valium dice que no se mezcle ni se diluya en jeringa</span><sup class=\"s\">†</sup>. Si lo diluyes, hazlo justo antes y comprueba que no enturbia<sup class=\"s\">*</sup>.</li><li><b>Velocidad</b>: IV muy lenta, 0,5-1 mL/min, en vena gruesa. <span class=\"w\">Rápido da apnea</span>: ten listo el soporte ventilatorio<sup class=\"s\">†</sup>.</li><li><b>Convulsiones</b> (TMU): 0,15-0,2 mg/kg, hasta 10 mg; repite a los 10 min si hace falta, máximo 20 mg. Sin vía, midazolam IM o IN. El protocolo de RCP admite 5-10 mg IM sin diluir en casos excepcionales.</li><li>Microenema rectal de 5 mg (protocolo de RCP). No consta en tus notas que la USVA lo lleve.</li><li><b>Evita el PVC</b>: bolsas y sistemas con PVC adsorben el diazepam y pueden bajar su concentración un 50% o más<sup class=\"s\">†</sup>.</li><li>Inicio en segundos; dura 15-60 min (TMU).</li><li><b>Efectos adversos</b>: depresión respiratoria dosis-dependiente, hipotensión, sedación excesiva, reacciones paradójicas y dolor en el punto de inyección. Antídoto: flumazenilo (TMU).</li><li>Extravasación: para, retira el catéter, aspira, eleva la extremidad y aplica frío seco (TMU).</li></ul>",
+  obs:"<ul><li><b>Presentación</b>: ampolla 10 mg/2 mL (5 mg/mL).</li><li><b>Preparación</b>: el protocolo de RCP y el TMU diluyen 1 ampolla con 8 mL de SSF o SG = 1 mg/mL. <span class=\"w\">La ficha técnica de Valium dice que no se mezcle ni se diluya en jeringa</span><sup class=\"s\">†</sup>. Si lo diluyes, hazlo justo antes y comprueba que no enturbia<sup class=\"s\">*</sup>.</li><li><b>Velocidad</b>: IV muy lenta, 0,5-1 mL/min, en vena gruesa. <span class=\"w\">Rápido da apnea</span>: ten listo el soporte ventilatorio<sup class=\"s\">†</sup>.</li><li><b>Convulsiones</b> (TMU): 0,15-0,2 mg/kg, hasta 10 mg; repite a los 10 min si hace falta, máximo 20 mg. Sin vía, midazolam IM o IN. El protocolo de RCP admite 5-10 mg IM sin diluir en casos excepcionales.</li><li>Microenema rectal de 5 mg (protocolo de RCP): la USVA lleva Stesolid de 5 y 10 mg, 2 de cada (hoja de dotación de la USVA, 12/2026).</li><li><b>Evita el PVC</b>: bolsas y sistemas con PVC adsorben el diazepam y pueden bajar su concentración un 50% o más<sup class=\"s\">†</sup>.</li><li>Inicio en segundos; dura 15-60 min (TMU).</li><li><b>Efectos adversos</b>: depresión respiratoria dosis-dependiente, hipotensión, sedación excesiva, reacciones paradójicas y dolor en el punto de inyección. Antídoto: flumazenilo (TMU).</li><li>Extravasación: para, retira el catéter, aspira, eleva la extremidad y aplica frío seco (TMU).</li></ul>",
   ysite:"<p class=\"w\">No lo mezcles con nada en la jeringa ni en el suero<sup class=\"s\">†</sup>.</p><p>El TMU lo da incompatible en Y con una lista muy larga. De uso frecuente en SVA: amiodarona, atropina, bicarbonato, cloruro y gluconato cálcico, cefazolina, clindamicina, gentamicina, digoxina, diltiazem, dopamina, fenitoína, fenobarbital, furosemida, haloperidol, heparina, hidrocortisona, hidroxocobalamina, lidocaína, sulfato de magnesio, metilprednisolona, metoclopramida, metoprolol, naloxona, nitroglicerina, noradrenalina, cloruro potásico, procainamida, propofol, rocuronio, succinilcolina, tiamina y verapamilo.</p>",
   sueros:"<p>SSF, SG 5% o SG 10%, con sistema sin PVC<sup class=\"s\">†</sup>. Estable 24 h en SSF o SG 5% (TMU).</p>",
   embarazo:"<p><b>Embarazo</b>: categoría D (TMU). Evítalo salvo que no haya alternativa más segura, sobre todo en el primer trimestre. A dosis altas en el parto, el recién nacido puede tener hipotermia, hipotonía, hipotensión y depresión respiratoria<sup class=\"s\">†</sup>.</p><p><b>Lactancia</b>: contraindicado<sup class=\"s\">†</sup>.</p>",
@@ -1274,7 +1282,7 @@ const FICHA_TXT = {
   src:"TMU, caps. 3.5 (estatus), 10.2 (tricíclicos, opiáceos) y 16 (diazepam) · IGESAN, RCP v.2, anexo de fármacos (diazepam) · IGESAN, SCA, anexo 11.9 · Ficha técnica de Valium 5 mg/mL inyectable, CIMA 39943 (†)."
  },
  "levetiracetam": {
-  indic:"<ul><li><b>Estatus epiléptico</b> que sigue tras la benzodiacepina (5-20 min): uno de los FAE de segunda línea, junto a valproico, fenitoína y lacosamida (TMU). No consta en tus notas que la USVA lleve fenitoína ni lacosamida.</li><li>Crisis epilépticas sin vía oral posible (TMU).</li><li>Prevención de crisis en el TCE moderado o grave (Ranger).</li></ul>",
+  indic:"<ul><li><b>Estatus epiléptico</b> que sigue tras la benzodiacepina (5-20 min): uno de los FAE de segunda línea, junto a valproico, fenitoína y lacosamida (TMU). La USVA lleva 1 ampolla de fenitoína (hoja de dotación de la USVA, 12/2026); la lacosamida y el valproico no están en sus hojas.</li><li>Crisis epilépticas sin vía oral posible (TMU).</li><li>Prevención de crisis en el TCE moderado o grave (Ranger).</li></ul>",
   contra:"<ul><li>Solo la hipersensibilidad al fármaco o a otros derivados de la pirrolidona<sup class=\"s\">†</sup>.</li><li>Insuficiencia renal: el TMU ajusta el mantenimiento según el aclaramiento. En la hepática no hace falta.</li></ul>",
   obs:"<ul><li><b>Presentación</b>: vial 500 mg/5 mL (100 mg/mL).</li><li><b>Siempre diluido</b>, en al menos 100 mL<sup class=\"s\">†</sup>.</li><li><b>Velocidad</b>: 15 min según la ficha técnica y el vademécum del TMU<sup class=\"s\">†</sup>; 5-10 min según el capítulo de estatus del TMU.</li><li><b>Estatus</b> (TMU): 30-60 mg/kg, máximo 4.500 mg, en 100 mL de SSF. Puede repetirse a las 12 h.</li><li>Inicio en menos de 1 min; dura 6-8 h (TMU).</li><li><b>Efectos adversos</b>: somnolencia, astenia, cefalea, náuseas, vómitos y cambios de conducta. Potencia otros depresores del SNC. Sin interacciones conocidas (TMU).</li></ul>",
   ysite:"<p>La ficha técnica no lo mezcla con otros fármacos<sup class=\"s\">†</sup>. Sin datos de Y en el TMU.</p>",
@@ -1315,7 +1323,7 @@ const FICHA_TXT = {
  },
  "glucosa": {
   indic:"<ul><li><b>Hipoglucemia</b> con la conciencia alterada o sin poder tragar. Si está consciente, hidratos de carbono por boca (TMU).</li><li><b>Coma o convulsiones de causa no aclarada</b>: si no tienes glucemia capilar inmediata, dala de forma empírica (TMU).</li><li><b>Hiperpotasemia</b>, junto a la insulina (ERC 2025; TMU).</li><li>Mantener la euglucemia con insulina a dosis altas en la intoxicación por β-bloqueantes o antagonistas del calcio (TMU).</li></ul>",
-  contra:"<ul><li>Hiperglucemia<sup class=\"s\">†</sup>. En la hiperpotasemia, no la pongas si la glucemia inicial pasa de 250 mg/dL (TMU).</li><li><span class=\"w\">Desnutrido o enólico: tiamina 100 mg IV o IM antes</span> (TMU). No consta en tus notas que la USVA lleve tiamina.</li></ul>",
+  contra:"<ul><li>Hiperglucemia<sup class=\"s\">†</sup>. En la hiperpotasemia, no la pongas si la glucemia inicial pasa de 250 mg/dL (TMU).</li><li><span class=\"w\">Desnutrido o enólico: tiamina 100 mg IV o IM antes</span> (TMU). La USVA lleva tiamina (Benerva 100 mg) (hoja de dotación de la USVA, 12/2026).</li></ul>",
   obs:"<ul><li><b>Hipoglucemia</b> (TMU): 40 mL al 50% (20 g); después SG 10% a 100-150 mL/h hasta glucemia por encima de 100 mg/dL. Mide a los 5 y a los 30 min.</li><li><b>Hiperpotasemia</b>: 50 mL al 50% (25 g) con 10 UI de insulina; con riesgo de hipoglucemia, 0,1 UI/kg de insulina y el doble de glucosa (TMU). ERC 2025: si la glucemia previa es menor de 126 mg/dL, sigue con SG 10% a 50 mL/h durante 5 h.</li><li><b>Vía</b>: es hipertónica y lo ideal es una vía central; en la hipoglucemia puede pasar lenta por vena periférica<sup class=\"s\">†</sup>.</li><li><b>Recaídas</b>: con antidiabéticos orales, glucemia cada 30 min las 2 primeras horas; con sulfonilureas, la mayoría recae en las primeras 8 h (TMU).</li></ul>",
   ysite:"<p>Por su acidez es incompatible con edetato cálcico disódico, tiopental y eritromicina<sup class=\"s\">†</sup>. <span class=\"w\">No la pases con sangre</span>: pseudoaglutinación<sup class=\"s\">†</sup>.</p>",
   sueros:"",
@@ -1325,7 +1333,7 @@ const FICHA_TXT = {
  "glucagon": {
   indic:"<ul><li><b>Hipoglucemia grave sin vía IV</b>: 1 mg IM o SC<sup class=\"s\">†</sup>; el TMU añade la vía IN y lo repite a los 10 min. Si no responde en 10 min, glucosa IV<sup class=\"s\">†</sup>.</li><li><b>Intoxicación por β-bloqueantes o antagonistas del calcio</b> con bradicardia o hipotensión (ERC 2025; protocolo de RCP; TMU).</li><li><b>Anafilaxia</b>: figura en el algoritmo B de adultos de IGESAN, 1-2 mg IV o IM en 5 min.</li><li>Impactación de un bolo alimentario en el esófago distal: 1-2 mg IV en 5 min; medida controvertida (TMU).</li></ul>",
   contra:"<ul><li><span class=\"w\">Feocromocitoma</span>: crisis hipertensiva<sup class=\"s\">†</sup>.</li><li>Precaución en el insulinoma<sup class=\"s\">†</sup>.</li><li>Poco o ningún efecto sin glucógeno: ayuno prolongado, desnutrición, hepatopatía avanzada, insuficiencia suprarrenal, hipoglucemia crónica o por alcohol (TMU)<sup class=\"s\">†</sup>.</li></ul>",
-  obs:"<ul><li><b>Presentación</b>: GlucaGen HypoKit, vial de 1 mg con jeringa de disolvente; reconstituido, 1 mg/mL<sup class=\"s\">†</sup>.</li><li><b>Preparación</b>: inyecta el disolvente en el vial, agita suave hasta que quede transparente y adminístralo enseguida<sup class=\"s\">†</sup>.</li><li><b>β-bloqueantes o antagonistas del calcio</b>: protocolo de RCP, 5-10 mg (0,1 mg/kg) IV en 1-3 min; TMU, 5-10 mg en 1 min o 0,1 mg/kg en 2-3 min (máximo 10 mg). Necesitas 5-10 viales: <span class=\"w\">no consta en tus notas cuántos lleva la USVA</span>.</li><li><b>Perfusión</b>: protocolo de RCP, 4 mg en 94 mL de SG a 70 µg/kg/h; TMU, 1-10 mg/h. <span class=\"w\">La ficha técnica dice que no se dé en perfusión IV, por su inestabilidad en solución</span><sup class=\"s\">†</sup>.</li><li>Cuando responda, hidratos de carbono por boca para reponer el glucógeno<sup class=\"s\">†</sup>.</li><li><b>Efectos adversos</b>: náuseas y vómitos frecuentes, hiperglucemia, taquicardia e HTA (protocolo de RCP; TMU).</li><li><b>Conservación</b>: nevera y protegido de la luz (protocolo de RCP).</li><li>Existe glucagón nasal de 3 mg (CIMA). No consta en tus notas que la USVA lo lleve.</li></ul>",
+  obs:"<ul><li><b>Presentación</b>: GlucaGen HypoKit, vial de 1 mg con jeringa de disolvente; reconstituido, 1 mg/mL<sup class=\"s\">†</sup>.</li><li><b>Preparación</b>: inyecta el disolvente en el vial, agita suave hasta que quede transparente y adminístralo enseguida<sup class=\"s\">†</sup>.</li><li><b>β-bloqueantes o antagonistas del calcio</b>: protocolo de RCP, 5-10 mg (0,1 mg/kg) IV en 1-3 min; TMU, 5-10 mg en 1 min o 0,1 mg/kg en 2-3 min (máximo 10 mg). Necesitas 5-10 viales: <span class=\"w\">no está en el ampulario ni en la mochila circulatoria de la USVA</span>; puede ir en la nevera.</li><li><b>Perfusión</b>: protocolo de RCP, 4 mg en 94 mL de SG a 70 µg/kg/h; TMU, 1-10 mg/h. <span class=\"w\">La ficha técnica dice que no se dé en perfusión IV, por su inestabilidad en solución</span><sup class=\"s\">†</sup>.</li><li>Cuando responda, hidratos de carbono por boca para reponer el glucógeno<sup class=\"s\">†</sup>.</li><li><b>Efectos adversos</b>: náuseas y vómitos frecuentes, hiperglucemia, taquicardia e HTA (protocolo de RCP; TMU).</li><li><b>Conservación</b>: nevera y protegido de la luz (protocolo de RCP).</li><li>Existe glucagón nasal de 3 mg (CIMA). No consta en tus notas que la USVA lo lleve.</li></ul>",
   ysite:"<p>Sin incompatibilidades conocidas<sup class=\"s\">†</sup>.</p>",
   sueros:"<p>Perfusión en SG (protocolo de RCP; TMU), aunque la ficha técnica no la recomienda<sup class=\"s\">†</sup>.</p>",
   embarazo:"<p><b>Embarazo</b>: no atraviesa la placenta; se puede usar<sup class=\"s\">†</sup>.</p><p><b>Lactancia</b>: se puede usar<sup class=\"s\">†</sup>.</p>",
@@ -1345,7 +1353,7 @@ const FICHA_TXT = {
  "calcio": {
   indic:"<ul><li><b>Hiperpotasemia grave con cambios en el ECG</b>: antagoniza su efecto en el corazón (ERC 2025; TMU).</li><li><b>PCR por hiperpotasemia</b>: 10 mL de cloruro al 10% junto al bicarbonato (ERC 2025).</li><li><b>Intoxicación por antagonistas del calcio</b>, y por β-bloqueantes dentro de la terapia secuencial (TMU; ERC 2025). También ácido fluorhídrico y hexafluorosilicatos (TMU).</li><li><b>Hipocalcemia sintomática</b> e <b>hipermagnesemia</b>, incluida la yatrógena en la preeclampsia (ERC 2025; TMU).</li><li><b>Transfusión masiva</b>: Ranger da 1 g tras la 2.ª unidad y cada 4 unidades.</li><li><span class=\"w\">PCR en general: no de rutina</span> (ERC 2025).</li></ul>",
   contra:"<ul><li><span class=\"w\">Intoxicación digitálica</span>: el calcio aumenta la toxicidad (TMU)<sup class=\"s\">†</sup>.</li><li>Hipercalcemia<sup class=\"s\">†</sup>; calcio iónico por encima de 1,5 mmol/L (TMU).</li><li>FV: la contraindican la ficha técnica y el TMU<sup class=\"s\">†</sup>; la ERC 2025 lo indica en la PCR por hiperpotasemia.</li><li>Precaución con hipopotasemia (arritmias) e hiperfosfatemia grave (precipitación). Corrige también el magnesio (TMU).</li></ul>",
-  obs:"<ul><li><span class=\"w\">La USVA lleva cloruro cálcico, no gluconato</span> (tus notas).</li><li><b>Equivalencia</b>: el cloruro aporta unas 3 veces más calcio (TMU). 10 mL de cloruro al 10% equivalen a unos 30 mL de gluconato al 10% (Ranger; ERC 2025).</li><li><b>Cloruro al 10%</b>: HUGCDN, 9,13 mEq/10 mL; 1 ampolla en 100 mL de SSF en más de 10 min, <span class=\"w\">solo vía central salvo en la PCR</span>. En la calle no hay vía central y se pone por VVP cuando hace falta (tus notas). TMU, antagonistas del calcio: 10 mL IV en 5 min, repetible a los 15 min hasta 40 mL en 1 h. Ranger: 1 g IV/IO lento en 1-2 min.</li><li><b>Gluconato al 10%</b> (no lo lleva la USVA): 10 mL = 93 mg de calcio. TMU, 10-20 mL en 5 min diluido en 50 mL; ERC 2025, 10-20 mL en 5-10 min; puede ir por VVP (HUGCDN).</li><li><b>Efectos adversos</b>: si va rápido, náuseas, rubefacción, hipotensión y arritmias. <span class=\"w\">Necrosis si se extravasa</span> (TMU).</li><li>Actúa en 1-3 min y dura 30-60 min (TMU).</li></ul>",
+  obs:"<ul><li>La USVA lleva cloruro y gluconato cálcico, una ampolla de cada (hoja de dotación de la USVA, 12/2026).</li><li><b>Equivalencia</b>: el cloruro aporta unas 3 veces más calcio (TMU). 10 mL de cloruro al 10% equivalen a unos 30 mL de gluconato al 10% (Ranger; ERC 2025).</li><li><b>Cloruro al 10%</b>: HUGCDN, 9,13 mEq/10 mL; 1 ampolla en 100 mL de SSF en más de 10 min, <span class=\"w\">solo vía central salvo en la PCR</span>. En la calle no hay vía central y se pone por VVP cuando hace falta (tus notas). TMU, antagonistas del calcio: 10 mL IV en 5 min, repetible a los 15 min hasta 40 mL en 1 h. Ranger: 1 g IV/IO lento en 1-2 min.</li><li><b>Gluconato al 10%</b> (1 ampolla en la USVA): 10 mL = 93 mg de calcio. TMU, 10-20 mL en 5 min diluido en 50 mL; ERC 2025, 10-20 mL en 5-10 min; puede ir por VVP (HUGCDN).</li><li><b>Efectos adversos</b>: si va rápido, náuseas, rubefacción, hipotensión y arritmias. <span class=\"w\">Necrosis si se extravasa</span> (TMU).</li><li>Actúa en 1-3 min y dura 30-60 min (TMU).</li></ul>",
   ysite:"<p class=\"w\">No lo pases con bicarbonato: precipita. Vías distintas o lavado entre ambos (TMU; ERC 2025).</p><p>El cloruro precipita con bicarbonatos, carbonatos, fosfatos y sulfatos<sup class=\"s\">†</sup>. Con el sulfato de magnesio las fuentes no coinciden: mira la ficha del magnesio.</p><p><b>Incompatible en Y</b> (TMU): el cloruro, con diazepam, haloperidol, propofol y fenitoína; el gluconato, con bicarbonato, metilprednisolona, ceftriaxona, diazepam y fenitoína.</p><p>No por la misma vía que la sangre (Ranger).</p>",
   sueros:"<p>Cloruro: SSF (HUGCDN). Gluconato: SSF o SG 5% (TMU; HUGCDN).</p>",
   embarazo:"<p>Atraviesa la placenta y pasa a la leche; sin problemas documentados. Valora beneficio y riesgo<sup class=\"s\">†</sup>. Gluconato: categoría C (TMU).</p>",
@@ -1374,7 +1382,7 @@ const FICHA_TXT = {
  "kcl": {
   indic:"<ul><li><b>Hipopotasemia grave</b> (K menor de 2,5) o sintomática (TMU)<sup class=\"s\">†</sup>.</li><li><b>PCR por hipopotasemia</b>: 20 mmol IV en 2-3 min y luego 10 mmol en 2 min (ERC 2025). Es la única situación en que va en bolo.</li><li>Reposición en la CAD y con insulina a dosis altas por β-bloqueantes si el K baja de 2,5 (TMU).</li></ul>",
   contra:"<ul><li>Hiperpotasemia e hipercloremia<sup class=\"s\">†</sup>.</li><li>Oliguria o insuficiencia renal: aporte prudente (TMU); en la insuficiencia renal grave, consejo experto (ERC 2025).</li></ul>",
-  obs:"<ul><li><b>Presentación</b>: la USVA lleva cloruro potásico; crees que en ampolla 1 M (1 mEq/mL), pendiente de confirmar (tus notas). <span class=\"w\">Hay ampollas 2 M (2 mEq/mL) en el mercado</span> (CIMA): lee la etiqueta.</li><li><span class=\"w\">Fuera de la PCR, nunca sin diluir ni en bolo</span>. Mézclalo bien con el suero y no lo añadas a un frasco ya colgado<sup class=\"s\">†</sup>.</li><li><b>Concentración</b>: normalmente hasta 40 mmol/L; hasta 80 mmol/L si el K es menor de 2<sup class=\"s\">†</sup>.</li><li><b>Velocidad</b>: hasta 20 mmol/h en la grave sintomática; hasta 40 mmol/h si el K es menor de 2, con ECG continuo<sup class=\"s\">†</sup>. TMU: 20 mEq en 500 mL de SSF en 1-2 h; con compromiso vital, hasta 40-60 mEq/h por vía central femoral. Máximo diario: 250-300 mEq (TMU) o 2-3 mmol/kg<sup class=\"s\">†</sup>. Usa bomba<sup class=\"s\">†</sup>.</li><li>Corrige a la vez el magnesio (ERC 2025). Potasio cada 2-4 h (TMU) y monitor.</li></ul>",
+  obs:"<ul><li><b>Presentación</b>: la USVA lleva cloruro potásico; 1 ampolla en el ampulario (hoja de dotación de la USVA, 12/2026); la hoja no dice si es 1 M o 2 M. <span class=\"w\">Hay ampollas 2 M (2 mEq/mL) en el mercado</span> (CIMA): lee la etiqueta.</li><li><span class=\"w\">Fuera de la PCR, nunca sin diluir ni en bolo</span>. Mézclalo bien con el suero y no lo añadas a un frasco ya colgado<sup class=\"s\">†</sup>.</li><li><b>Concentración</b>: normalmente hasta 40 mmol/L; hasta 80 mmol/L si el K es menor de 2<sup class=\"s\">†</sup>.</li><li><b>Velocidad</b>: hasta 20 mmol/h en la grave sintomática; hasta 40 mmol/h si el K es menor de 2, con ECG continuo<sup class=\"s\">†</sup>. TMU: 20 mEq en 500 mL de SSF en 1-2 h; con compromiso vital, hasta 40-60 mEq/h por vía central femoral. Máximo diario: 250-300 mEq (TMU) o 2-3 mmol/kg<sup class=\"s\">†</sup>. Usa bomba<sup class=\"s\">†</sup>.</li><li>Corrige a la vez el magnesio (ERC 2025). Potasio cada 2-4 h (TMU) y monitor.</li></ul>",
   ysite:"<p>La ficha técnica no lo mezcla con otros fármacos; puede ser incompatible con amikacina, anfotericina B, dobutamina y emulsiones grasas<sup class=\"s\">†</sup>.</p><p><b>Incompatible en Y</b> (TMU): diazepam, haloperidol y fenitoína. HUGCDN da el sulfato de magnesio compatible con ClK en Y y en dilución.</p>",
   sueros:"<p>SG 5%, SG 10% o SSF, entre otros<sup class=\"s\">†</sup>. El TMU usa SSF.</p>",
   embarazo:"<p>Úsalo si es claramente necesario; normalizar el potasio no debería dañar al feto. Compatible con la lactancia si se usa como se indica<sup class=\"s\">†</sup>.</p>",
@@ -1402,6 +1410,120 @@ const FICHA_TXT = {
   src:"TMU, caps. 11.1 (agitación psicomotriz) y 16 (haloperidol) · Ficha técnica de Haloperidol Esteve 5 mg/mL inyectable, CIMA 58345 (†)."
  }
 };
+
+/* ---------- Dotación de fármacos de la USVA (0.21) ----------
+   Transcrita de las fotos de las hojas de la mochila circulatoria y del ampulario que pasó David el 07/12/2026.
+   Cada elemento: {u: ubicación, n: tal cual en la hoja, g: qué es, c: número (null = ilegible en la foto),
+                   f: id de la ficha del chuletario (o ""), p: texto de la presentación de la ficha que corresponde (o "")}.
+   Lo que no aparece aquí puede ir en la nevera o en otra mochila: la app dice «no está en estas hojas», no «no lo lleva». */
+const USVA_FECHA = "07/12/2026";
+const USVA_FUENTE = "Hojas de dotación de la mochila circulatoria y del ampulario de la USVA (fotos del " + USVA_FECHA + ")";
+const USVA = [
+ {u:"Kit adrenalina", n:"Adrenalina", g:"Adrenalina 1 mg/1 mL", c:20, f:"adrenalina", p:"1 mg/1 mL"},
+
+ {u:"Ampulario · bolsillo 1", n:"Propofol", g:"Propofol 1 %", c:1, f:"propofol", p:""},
+ {u:"Ampulario · bolsillo 1", n:"Pantoprazol 40 mg", g:"Pantoprazol 40 mg vial", c:2, f:"", p:""},
+ {u:"Ampulario · bolsillo 1", n:"Combiprasal", g:"Ipratropio 0,5 mg + salbutamol 2,5 mg, monodosis para nebulizar", c:2, f:"broncodilatadores", p:""},
+ {u:"Ampulario · bolsillo 1", n:"Bromuro de ipratropio 500 µg", g:"Ipratropio 500 µg monodosis", c:2, f:"broncodilatadores", p:"Ipratropio monodosis 500"},
+ {u:"Ampulario · bolsillo 1", n:"Bromuro de ipratropio 250 µg", g:"Ipratropio 250 µg monodosis", c:2, f:"broncodilatadores", p:""},
+ {u:"Ampulario · bolsillo 1", n:"Budesonida 0,25 mg", g:"Budesonida nebulizada 0,25 mg", c:2, f:"corticoides", p:""},
+ {u:"Ampulario · bolsillo 1", n:"Budesonida 0,5 mg", g:"Budesonida nebulizada 0,5 mg", c:2, f:"corticoides", p:""},
+ {u:"Ampulario · bolsillo 1", n:"Salbutamol 2,5 mg", g:"Salbutamol 2,5 mg monodosis para nebulizar", c:2, f:"broncodilatadores", p:"Salbutamol para nebulizar"},
+ {u:"Ampulario · bolsillo 1", n:"Salbutamol 5 mg", g:"Salbutamol 5 mg monodosis para nebulizar", c:2, f:"broncodilatadores", p:"Salbutamol para nebulizar"},
+
+ {u:"Ampulario · hoja 1", n:"Adenosina 6 mg", g:"Adenosina 6 mg/2 mL", c:5, f:"adenosina", p:"6 mg/2 mL"},
+ {u:"Ampulario · hoja 1", n:"Atropina 1 mg", g:"Atropina 1 mg/mL", c:5, f:"atropina", p:"1 mg/mL"},
+ {u:"Ampulario · hoja 1", n:"Valium 10 mg", g:"Diazepam 10 mg/2 mL", c:1, f:"diazepam", p:"10 mg/2 mL"},
+ {u:"Ampulario · hoja 1", n:"Metilprednisolona 125 mg", g:"Metilprednisolona 125 mg vial", c:2, f:"corticoides", p:""},
+ {u:"Ampulario · hoja 1", n:"Metilprednisolona 40 mg", g:"Metilprednisolona 40 mg vial", c:3, f:"corticoides", p:""},
+ {u:"Ampulario · hoja 1", n:"Acetilcisteína (Fluimucil)", g:"N-acetilcisteína", c:null, f:"", p:""},
+ {u:"Ampulario · hoja 1", n:"Actocortina 375 mg", g:"Hidrocortisona 375 mg (vial de 500 mg de fosfato sódico)", c:null, f:"corticoides", p:""},
+ {u:"Ampulario · hoja 1", n:"Actocortina 75 mg", g:"Hidrocortisona 75 mg (vial de 100 mg de fosfato sódico)", c:2, f:"corticoides", p:""},
+ {u:"Ampulario · hoja 1", n:"Sulfato de magnesio", g:"Sulfato de magnesio 1,5 g/10 mL", c:1, f:"magnesio", p:"1,5 g/10 mL"},
+ {u:"Ampulario · hoja 1", n:"Urapidil 50 mg", g:"Urapidilo 50 mg/10 mL", c:1, f:"urapidilo", p:"50 mg/10 mL"},
+ {u:"Ampulario · hoja 1", n:"Amchafibrin 500 mg", g:"Ácido tranexámico 500 mg/5 mL", c:4, f:"tranexamico", p:"500 mg/5 mL"},
+ {u:"Ampulario · hoja 1", n:"Apocard", g:"Flecainida IV (150 mg/15 mL)", c:1, f:"", p:""},
+
+ {u:"Ampulario · hoja 2", n:"Benadon 300 mg", g:"Piridoxina (vitamina B6) 300 mg", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 2", n:"Benerva 100 mg", g:"Tiamina (vitamina B1) 100 mg", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 2", n:"Buscapina 20 mg", g:"Butilescopolamina 20 mg", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 2", n:"Beloken 5 mg", g:"Metoprolol 5 mg/5 mL", c:3, f:"", p:""},
+ {u:"Ampulario · hoja 2", n:"Bicarbonato 1 M 10 mL", g:"Bicarbonato 1 M, ampolla 10 mL = 10 mEq", c:4, f:"bicarbonato", p:"Ampolla 1 M"},
+ {u:"Ampulario · hoja 2", n:"Cloruro de calcio", g:"Cloruro cálcico 10 %", c:1, f:"calcio", p:""},
+ {u:"Ampulario · hoja 2", n:"Cloruro de potasio (ClK)", g:"Cloruro potásico (la hoja no dice si es 1 M o 2 M)", c:1, f:"kcl", p:""},
+ {u:"Ampulario · hoja 2", n:"Cloruro de sodio (ClNa)", g:"Cloruro sódico concentrado (la hoja no dice la concentración)", c:2, f:"", p:""},
+
+ {u:"Ampulario · hoja 3", n:"Digoxina 0,5 mg", g:"Digoxina 0,5 mg", c:2, f:"", p:""},
+ {u:"Ampulario · hoja 3", n:"Dexametasona 4 mg", g:"Dexametasona 4 mg", c:2, f:"corticoides", p:""},
+ {u:"Ampulario · hoja 3", n:"Konakion 10 mg", g:"Fitomenadiona (vitamina K) 10 mg", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 3", n:"Dolantina 100 mg", g:"Petidina 100 mg", c:2, f:"", p:""},
+ {u:"Ampulario · hoja 3", n:"Morfina 10 mg (1 %)", g:"Morfina 1 %, 10 mg/1 mL", c:2, f:"morfina", p:"1 %"},
+ {u:"Ampulario · hoja 3", n:"Fentanilo 150 µg", g:"Fentanilo 150 µg/3 mL", c:2, f:"fentanilo", p:"150 µg"},
+ {u:"Ampulario · hoja 3", n:"Haloperidol", g:"Haloperidol 5 mg/1 mL", c:2, f:"haloperidol", p:"5 mg/1 mL"},
+ {u:"Ampulario · hoja 3", n:"Flumazenilo 0,5 mg", g:"Flumazenilo 0,5 mg/5 mL", c:2, f:"flumazenilo", p:"0,5 mg/5 mL"},
+ {u:"Ampulario · hoja 3", n:"Naloxona 0,4 mg", g:"Naloxona 0,4 mg/1 mL", c:2, f:"naloxona", p:"0,4 mg/1 mL"},
+ {u:"Ampulario · hoja 3", n:"Etomidato 20 mg", g:"Etomidato 20 mg/10 mL", c:2, f:"etomidato", p:"20 mg"},
+ {u:"Ampulario · hoja 3", n:"Efedrina", g:"Efedrina", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 3", n:"Heparina 25.000 UI", g:"Heparina sódica 5 %, vial 5 mL = 25.000 UI", c:1, f:"heparina", p:"25.000 UI"},
+ {u:"Ampulario · hoja 3", n:"Heparina 5.000 UI", g:"Heparina sódica 1 %, vial 5 mL = 5.000 UI", c:1, f:"heparina", p:"= 5.000 UI"},
+ {u:"Ampulario · hoja 3", n:"Levetiracetam 500 mg", g:"Levetiracetam 500 mg/5 mL", c:4, f:"levetiracetam", p:"500 mg/5 mL"},
+ {u:"Ampulario · hoja 3", n:"Lidocaína 2 %", g:"Lidocaína 2 %", c:1, f:"lidocaina", p:"2 %"},
+
+ {u:"Ampulario · hoja 4", n:"Largactil 25 mg", g:"Clorpromazina 25 mg", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 4", n:"Manidón", g:"Verapamilo 5 mg/2 mL", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 4", n:"Midazolam 15 mg", g:"Midazolam 15 mg/3 mL", c:3, f:"midazolam", p:"15 mg"},
+ {u:"Ampulario · hoja 4", n:"Enantyum 50 mg", g:"Dexketoprofeno 50 mg/2 mL", c:1, f:"no-opioides", p:"Dexketoprofeno"},
+ {u:"Ampulario · hoja 4", n:"Tramadol 100 mg", g:"Tramadol 100 mg", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 4", n:"Metamizol 2 g", g:"Metamizol 2 g/5 mL", c:1, f:"no-opioides", p:"Metamizol"},
+ {u:"Ampulario · hoja 4", n:"Rivotril + agua", g:"Clonazepam 1 mg + disolvente", c:2, f:"", p:""},
+ {u:"Ampulario · hoja 4", n:"Polaramine 5 mg", g:"Dexclorfeniramina 5 mg/1 mL", c:1, f:"dexclorfeniramina", p:"5 mg/1 mL"},
+ {u:"Ampulario · hoja 4", n:"Dogmatil 100 mg", g:"Sulpirida 100 mg", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 4", n:"Primperan", g:"Metoclopramida 10 mg/2 mL", c:2, f:"antiemeticos", p:"Metoclopramida"},
+ {u:"Ampulario · hoja 4", n:"Ondansetrón 4 mg", g:"Ondansetrón 4 mg/2 mL", c:2, f:"antiemeticos", p:"Ondansetrón"},
+ {u:"Ampulario · hoja 4", n:"Somatostatina + agua", g:"Somatostatina + disolvente", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 4", n:"Sinogan", g:"Levomepromazina 25 mg", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 4", n:"Fenitoína", g:"Fenitoína", c:1, f:"", p:""},
+ {u:"Ampulario · hoja 4", n:"Gluconato cálcico", g:"Gluconato cálcico 10 %", c:1, f:"calcio", p:""},
+ {u:"Ampulario · hoja 4", n:"Furosemida 20 mg", g:"Furosemida 20 mg/2 mL", c:2, f:"furosemida", p:"20 mg/2 mL"},
+ {u:"Ampulario · hoja 4", n:"Labetalol 100 mg", g:"Labetalol 100 mg/20 mL", c:1, f:"labetalol", p:"100 mg/20 mL"},
+ {u:"Ampulario · hoja 4", n:"Amiodarona 150 mg", g:"Amiodarona 150 mg/3 mL", c:3, f:"amiodarona", p:"150 mg/3 mL"},
+
+ {u:"Ampulario · bolsillo 2", n:"Stesolid 5 mg", g:"Diazepam rectal 5 mg (microenema)", c:2, f:"diazepam", p:""},
+ {u:"Ampulario · bolsillo 2", n:"Stesolid 10 mg", g:"Diazepam rectal 10 mg (microenema)", c:2, f:"diazepam", p:""},
+ {u:"Ampulario · bolsillo 2", n:"Glucocemín", g:"Glucosa al 33 %, ampolla 10 mL = 3,3 g (no al 50 %)", c:2, f:"glucosa", p:""},
+
+ {u:"Mochila circulatoria · pastillero", n:"Adiro 100 mg", g:"AAS 100 mg comprimido", c:3, f:"aas", p:"Comprimidos"},
+ {u:"Mochila circulatoria · pastillero", n:"Adiro 300 mg", g:"AAS 300 mg comprimido", c:2, f:"aas", p:"Comprimidos"},
+ {u:"Mochila circulatoria · pastillero", n:"Plavix 75 mg", g:"Clopidogrel 75 mg", c:2, f:"p2y12", p:"Clopidogrel"},
+ {u:"Mochila circulatoria · pastillero", n:"Plavix 300 mg", g:"Clopidogrel 300 mg", c:2, f:"p2y12", p:"Clopidogrel"},
+ {u:"Mochila circulatoria · pastillero", n:"Cafinitrina 1 mg", g:"Nitroglicerina 1 mg sublingual", c:3, f:"nitroglicerina", p:"Comprimido SL"},
+ {u:"Mochila circulatoria · pastillero", n:"Brilique 90 mg", g:"Ticagrelor 90 mg", c:4, f:"p2y12", p:"Ticagrelor"},
+ {u:"Mochila circulatoria · pastillero", n:"Bisoprolol 5 mg", g:"Bisoprolol 5 mg", c:4, f:"", p:""},
+ {u:"Mochila circulatoria · pastillero", n:"Enalapril 5 mg", g:"Enalapril 5 mg", c:3, f:"", p:""},
+ {u:"Mochila circulatoria · pastillero", n:"Enalapril 20 mg", g:"Enalapril 20 mg", c:3, f:"", p:""},
+ {u:"Mochila circulatoria · pastillero", n:"Captopril 25 mg", g:"Captopril 25 mg", c:3, f:"", p:""},
+ {u:"Mochila circulatoria · pastillero", n:"Apocard", g:"Flecainida 100 mg comprimido", c:3, f:"", p:""},
+ {u:"Mochila circulatoria · pastillero", n:"Alprazolam 0,25 mg", g:"Alprazolam 0,25 mg", c:2, f:"", p:""},
+ {u:"Mochila circulatoria · pastillero", n:"Alprazolam 0,5 mg", g:"Alprazolam 0,5 mg", c:2, f:"", p:""},
+ {u:"Mochila circulatoria · pastillero", n:"Alprazolam 1 mg", g:"Alprazolam 1 mg", c:2, f:"", p:""},
+ {u:"Mochila circulatoria · pastillero", n:"Diazepam 5 mg", g:"Diazepam 5 mg comprimido", c:2, f:"diazepam", p:""},
+ {u:"Mochila circulatoria · pastillero", n:"Propranolol", g:"Propranolol comprimido", c:2, f:"", p:""},
+ {u:"Mochila circulatoria · pastillero", n:"Efient", g:"Prasugrel", c:null, f:"p2y12", p:"Prasugrel"}
+];
+/* Notas por ficha: lo que dicen tus notas de lo que no está en estas hojas, o una aclaración */
+const USVA_NOTA = {
+  noradrenalina:"Tus notas creen que la lleva: puede ir en otra mochila.",
+  succinilcolina:"En un aviso de 11/2026 la USVA la tenía (tus notas): puede ir en la nevera.",
+  rocuronio:"En un aviso de 11/2026 la USVA no lo tenía (tus notas).",
+  ketamina:"En un aviso de 11/2026 la USVA no la tenía (tus notas).",
+  insulina:"Tus notas dicen que la lleva: puede ir en la nevera.",
+  hidroxocobalamina:"Tus notas dicen que la lleva (Cyanokit): puede ir en otra mochila.",
+  glucagon:"Puede ir en la nevera.",
+  glucosa:"En estas hojas solo hay glucosa al 33 % (Glucocemín, 2 ampollas de 10 mL = 3,3 g cada una). 20 g de glucosa son unas 6 ampollas al 33 % (60 mL)."
+};
+/* Fichas a las que una hoja de dotación lleva: estado por ficha */
+function usvaDe(fid){ return USVA.filter(x => x.f === fid); }
+function usvaPres(fid, label){ return usvaDe(fid).some(x => x.p && label.includes(x.p)); }
 
 /* ---------- Calculadoras y escalas ---------- */
 const g = (id, l, o) => ({id, t:"grp", l, o});
@@ -2530,7 +2652,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Taquiarritmias": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"ERC 2025, ALS (arritmias periparada: cardioversión, energías, amiodarona, procainamida, TV polimorfa) · TMU, cap. 1.10 (tabla 1.10-1, TPSV, QRS ancho, criterios de TV, torsade de pointes, FA preexcitada) · Tu hoja de fármacos (adenosina, amiodarona, procainamida, sulfato de magnesio, isoprenalina, sedación para la CVE).",
   blocks:[
    {h:"Valorar", b:`<p><b>¿Estable?</b> Signos de gravedad: shock (TAS &lt; 90 con mala perfusión), síncope, insuficiencia cardiaca, isquemia, alteración de la conciencia.</p>
@@ -2565,12 +2687,12 @@ Object.assign(CHAPTERS, {
    {h:"Notas", b:`<ul><li><b>Energías</b>: el TMU da, para cualquier inestable, 150-200-200 J bifásicos; para la TPSV, 50-100-150 J; para la TV o el QRS ancho, 100-150-200 J; y dice que el 90 % de los flúter revierten con 50 J o menos. Aquí se siguen las del ERC 2025.</li>
 <li><b>Adenosina</b>: el ERC 2025 y el TMU suben a 18 mg; el protocolo IGESAN de RCP repite 12 mg.</li>
 <li><b>Amiodarona</b>: el TMU da 5 mg/kg (unos 300 mg) en 10-20 min; si no hay CVE disponible, 300 mg en 5-10 min.</li>
-<li>Verapamilo, diltiazem y metoprolol los lleva la 4390; no están en tu hoja. El esmolol, no consta.</li></ul>`}
+<li>Verapamilo (Manidón) y metoprolol (Beloken) están en el ampulario de la USVA; el diltiazem no está en sus hojas (hoja de dotación, 12/2026). No están en tu hoja. El esmolol, no consta.</li></ul>`}
   ]
  },
 
  "patologias|Fibrilación auricular": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 1.10 (FA de diagnóstico reciente: control de frecuencia y de ritmo, FA preexcitada, anticoagulación) · ERC 2025, ALS (FA inestable, control de frecuencia con FEVI baja, causas desencadenantes) · Tu hoja de fármacos.",
   blocks:[
    {h:"Valorar", b:`<p>RR irregular, sin ondas P, ondas f. FC ventricular habitual de 120-200.</p>
@@ -2592,7 +2714,7 @@ Object.assign(CHAPTERS, {
  <li><span class="w">Contraindicados: verapamilo, diltiazem, betabloqueantes, digoxina, adenosina y amiodarona.</span></li></ul></li></ol>`},
    {h:"Monitorizar", b:`<p>FC, TA (los calcioantagonistas y la amiodarona la bajan), signos de insuficiencia cardiaca, ECG continuo. Pregunta y anota la hora de inicio de los síntomas y si toma anticoagulantes.</p>`},
    {h:"Notas", b:`<ul><li>Anticoagulación (hospital): el TMU usa CHA2DS2-VASc; la app tiene la versión ${LK("calc-cha2ds2-va","CHA2DS2-VA")} y ${LK("calc-has-bled","HAS-BLED")}.</li>
-<li>Diltiazem, verapamilo, metoprolol, digoxina y flecainida los lleva la 4390, aunque no están en tu hoja. El atenolol, no consta.</li>
+<li>Verapamilo, metoprolol, digoxina y flecainida (IV y oral) están en el ampulario y el pastillero de la USVA, aunque no están en tu hoja; el diltiazem no está en sus hojas (hoja de dotación, 12/2026). El atenolol, no consta.</li>
 <li>Amiodarona: el TMU, 5 mg/kg en 30 min y perfusión de 1.200 mg en 24 h; el ERC, para la inestabilidad con FEVI baja, sin dosis propia (en la periparada, 300 mg y 900 mg en 24 h).</li></ul>`}
   ]
  },
@@ -3144,7 +3266,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Síndrome meníngeo": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 9.1 (ceftriaxona extrahospitalaria si hay púrpura, dexametasona, tratamiento empírico, profilaxis de convulsiones) · Capítulos de Sepsis y Coma de esta app.",
   blocks:[
    {h:"Valorar", b:`<p>Fiebre, cefalea, rigidez de nuca, vómitos, alteración de la conciencia, crisis. <b>Petequias o púrpura</b>: meningococo hasta que se demuestre lo contrario.</p>
@@ -3158,7 +3280,7 @@ Object.assign(CHAPTERS, {
 <li>Antitérmico: paracetamol <span class="v">1 g</span> IV.</li></ol>`},
    {h:"Monitorizar", b:`<p>GCS, pupilas, TA, perfusión, extensión de la púrpura, SpO2, temperatura.</p>`},
    {h:"Traslado", b:`<p>Hospital útil con UCI; prealerta si hay sepsis o coma. Avisa del riesgo de meningococo (quimioprofilaxis de contactos y del equipo)${S}.</p>`},
-   {h:"Notas", b:`<p><span class="w">El SUC no lleva ceftriaxona</span>: sus únicos antibióticos son los del Código Politrauma (cefazolina, gentamicina y clindamicina). Que lleve dexametasona no consta. La pauta empírica completa (ceftriaxona 2 g/12 h + vancomicina ± ampicilina) es hospitalaria.</p>`}
+   {h:"Notas", b:`<p><span class="w">El SUC no lleva ceftriaxona</span>: sus únicos antibióticos son los del Código Politrauma (cefazolina, gentamicina y clindamicina). La USVA lleva dexametasona 4 mg (hoja de dotación, 12/2026). La pauta empírica completa (ceftriaxona 2 g/12 h + vancomicina ± ampicilina) es hospitalaria.</p>`}
   ]
  },
 
@@ -3248,14 +3370,14 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Antídotos": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 10.1 (tabla 10.1-2, guía de dosificación de antídotos en el adulto) y cap. 10.2 · Tu hoja de fármacos (antídotos) · Notas del SUC (pralidoxima).",
   blocks:[
    {h:"Valorar", b:`<p>Dosis del adulto (TMU, tabla 10.1-2), con lo que consta que lleva el SUC. En la PCR, el antídoto, cuanto antes.</p>`},
    {h:"Tratar", f:() => `<ul>
 <li><b>Naloxona</b> (amp 0,4 mg/1 mL), opiáceos: 0,4-0,8 mg IV, IM, IN o endotraqueal cada 2-3 min (hasta 10 mg). Perfusión: 2 mg en 500 mL de SG 5 % a 100 mL/h. ${SUCY}.</li>
 <li><b>Flumazenilo</b> (amp 0,5 mg/5 mL), benzodiacepinas: 0,25 mg = 2,5 mL en 60 s, cada minuto hasta 2 mg. <span class="w">No si hay convulsiones o agitación; cuidado con tricíclicos.</span> ${SUCY}.</li>
-<li><b>Glucosa 50 %</b>, hipoglucemia: 40 mL (20 g); antes, tiamina 100 mg si es enólico. ${SUCY}.</li>
+<li><b>Glucosa 50 %</b>, hipoglucemia: 40 mL (20 g); antes, tiamina 100 mg si es enólico. La USVA lleva glucosa al 33 % (Glucocemín, 10 mL = 3,3 g) y tiamina (Benerva 100 mg) (hoja de dotación, 12/2026).</li>
 <li><b>Atropina</b> (amp 1 mg), organofosforados y carbamatos: 2 mg en bolo y después 1 mg cada 5-15 min hasta la atropinización. ${SUCY}.</li>
 <li><b>Pralidoxima</b>, organofosforados con clínica central: 30 mg/kg (${out(30*KG)} mg) en 250 mL de SSF en 20-30 min; perfusión de 8 mg/kg/h. ${SUCN}.</li>
 <li><b>Glucagón</b> (vial 1 mg), betabloqueantes: 0,1 mg/kg en 2-3 min (máximo 10 mg) → <span class="v">${out(Math.min(0.1*KG, 10))} mg</span>; perfusión de 0,07 mg/kg/h. ${SUCY}.</li>
@@ -3270,11 +3392,11 @@ Object.assign(CHAPTERS, {
 <li><b>Fisostigmina</b> (amp 2 mg/5 mL), anticolinérgicos: 1-2 mg IV en 5 min, con ECG. No en bradicardia o trastornos de conducción. ${SUCQ}.</li>
 <li><b>Anticuerpos antidigoxina</b> (vial 40 mg): 40 mg neutralizan 0,5 mg de digoxina; en la PCR, en bolo. ${SUCQ}.</li>
 <li><b>Fomepizol o etanol</b>, metanol y etilenglicol: hospitalarios. ${SUCQ}.</li>
-<li><b>Fitomenadiona</b> (vitamina K, 10 mg) y <b>protamina</b> (1 mg por cada 100 UI de heparina reciente; máximo 50 mg): hospitalarios. ${SUCQ}.</li>
+<li><b>Fitomenadiona</b> (vitamina K, 10 mg): la USVA lleva 1 ampolla de Konakion 10 mg (hoja de dotación, 12/2026). <b>Protamina</b> (1 mg por cada 100 UI de heparina reciente; máximo 50 mg): hospitalaria. ${SUCQ}.</li>
 <li><b>Carbón activado</b>: 50 g (adulto) o 1 g/kg (niño). ${SUCY}.</li></ul>`},
    {h:"Notas", b:`<ul><li><b>Atropina en los organofosforados</b>: la tabla del TMU y tu hoja repiten 1 mg cada 5 min; el apartado de organofosforados del TMU, 1 mg cada 15 min.</li>
 <li><b>Glucagón en los betabloqueantes</b>: la tabla da 0,1 mg/kg (máximo 10 mg); el apartado específico, 5-10 mg en bolo y 1-10 mg/h.</li>
-<li>De los antídotos que no están en tu hoja, el SUC lleva hidroxocobalamina, N-acetilcisteína y carbón activado. No lleva emulsión lipídica, azul de metileno, tiosulfato ni pralidoxima.</li></ul>`}
+<li>De los antídotos que no están en tu hoja, el SUC lleva hidroxocobalamina, N-acetilcisteína y carbón activado; la vitamina K (Konakion) y la piridoxina (Benadon 300 mg) están en el ampulario (hoja de dotación, 12/2026). No lleva emulsión lipídica, azul de metileno, tiosulfato ni pralidoxima.</li></ul>`}
   ]
  },
 
@@ -3930,13 +4052,13 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Hipocalcemia": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 5.1 (hipocalcemia: gluconato cálcico en bolo y perfusión, magnesio) · ERC 2025 Special Circumstances, tabla de fármacos en la PCR (cloruro cálcico 10 mL en hipocalcemia) · Tu hoja de fármacos (calcio).",
   blocks:[
    {h:"Valorar", b:`<p>Ca &lt; 8,5 mg/dL; grave &lt; 7,5 (${LK("calc-calcio-corregido-por-albumina","calcio corregido")}). Parestesias peribucales y distales, tetania, espasmo carpopedal (Trousseau, Chvostek)${S}, laringoespasmo, convulsiones, QT largo, arritmias, hipotensión. Causas: tiroidectomía o paratiroidectomía, hipomagnesemia, pancreatitis, rabdomiólisis, transfusión masiva, alcalosis (hiperventilación).</p>`},
    {h:"Tratar", f:() => `${PEDM()}<ol>
 <li><b>Con lo que lleva el SUC</b>: cloruro cálcico 10 % <span class="v">5-10 mL</span> IV en 10 min por vena gruesa${S}; repetible. En la PCR, 10 mL en bolo (ERC).</li>
-<li>TMU (el SUC no lo lleva): gluconato cálcico 10 % (90 mg de calcio elemento por ampolla) <span class="w">10-20 mL</span> en 50 mL de SSF en 5 min; repetible.</li>
+<li>TMU (la USVA lleva 1 ampolla (hoja de dotación, 12/2026)): gluconato cálcico 10 % (90 mg de calcio elemento por ampolla) <span class="w">10-20 mL</span> en 50 mL de SSF en 5 min; repetible.</li>
 <li>Perfusión de mantenimiento (TMU, hospitalaria): 5 amp de gluconato en 450 mL de SSF (1 mg de calcio/mL), 1-2 mg/kg/h → <span class="mx">${rngO(KG, 2*KG)} mL/h</span> durante 4-6 h.</li>
 <li><b>Magnesio</b> si coexiste hipomagnesemia (${LK("pat-hipomagnesemia","Hipomagnesemia")}).</li>
 <li><span class="w">Precaución con la digoxina</span> (el calcio aumenta su toxicidad). En la rabdomiólisis, solo si hay tetania o hiperpotasemia grave.</li></ol>`},
@@ -4446,7 +4568,7 @@ Object.assign(CHAPTERS, {
  },
 
  "pediatria|Politrauma pediátrico": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"ATLS 10.ª ed., cap. 10 «Trauma pediátrico» (tabla 10-5, volemia, acceso IO, fórmula del peso) · ERC 2025 PLS, «In children with haemorrhagic shock» · 2025 Ranger Medic Handbook, TCCC pediátrico (sin hipotensión permisiva) · " + CINTA + ", «Índice de trauma pediátrico».",
   blocks:[
    {h:"Valorar", b:`<p><b>La hipotensión es tardía</b>: indica una pérdida de más del 45 % de la volemia (ATLS). Antes: taquicardia y relleno capilar ≥ 3 s.</p>
@@ -4469,7 +4591,7 @@ Object.assign(CHAPTERS, {
 <li>Analgesia: fentanilo IN 1,5-2 µg/kg (${rngO(1.5*KG, 2*KG)} µg, máx 100) o ketamina (${LK("pp-tabla-por-peso-o-edad","Tabla por peso")}).</li></ol>${ADU()}`},
    {h:"Monitorizar", b:`<p>FC, relleno capilar, conciencia, TA (tabla de la edad), diuresis (objetivo ≈ 1 mL/kg/h), temperatura.</p>`},
    {h:"Traslado", b:`<p>Índice de trauma pediátrico ≤ 8: centro de trauma. Activa el Código Politrauma según tu protocolo.</p>`},
-   {h:"Notas", b:`<p>Fórmula del peso: 2 × edad + 10 en el ATLS frente a 2 × (edad + 4) en la cinta. Calcio en la transfusión masiva: el TCCC prefiere gluconato por el riesgo de extravasación del cloruro en venas pequeñas; el SUC lleva cloruro cálcico.</p>`}
+   {h:"Notas", b:`<p>Fórmula del peso: 2 × edad + 10 en el ATLS frente a 2 × (edad + 4) en la cinta. Calcio en la transfusión masiva: el TCCC prefiere gluconato por el riesgo de extravasación del cloruro en venas pequeñas; la USVA lleva cloruro y gluconato cálcico, una ampolla de cada (hoja de dotación, 12/2026).</p>`}
   ]
  },
 
@@ -4899,7 +5021,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Hemorragia digestiva": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 4.4 (hemorragia digestiva aguda: oxigenoterapia, fluidoterapia, transfusión, vía aérea, terlipresina, somatostatina, IBP, eritromicina, tablas 4.4-1 y 4.4-2).",
   blocks:[
    {h:"Valorar", b:`<p>Hematemesis, posos de café, melenas o rectorragia con repercusión. Gravedad por la clínica (tabla 4.4-1 del TMU):</p>
@@ -4913,8 +5035,8 @@ Object.assign(CHAPTERS, {
 <li>O2 (gafas 2-3 L/min si hay hipovolemia grave), monitor, <b>dos vías gruesas</b>.</li>
 <li><b>Vía aérea</b>: IOT si hay hemorragia masiva, broncoaspiración o Glasgow ≤ 8 (${LK("pat-secuencia-rapida-de-intubacion","SRI")}).</li>
 <li><b>Fluidos</b> en hipovolemia grave: cristaloide <span class="v">500 mL cada 20-30 min</span> hasta PAS de 100 mmHg (<b>90 mmHg si sospechas varices</b>). Hemorragia activa con shock: sangre 0 negativo en cuanto se pueda y valoración quirúrgica.</li>
-<li><b>Varicosa</b> (cirrótico o sospecha): terlipresina <span class="v">2 mg</span> IV cada 4 h; segunda línea, somatostatina <span class="v">250 µg</span> IV en bolo y luego 3 mg en 500 mL de SSF a 41 mL/h. ${SUCQ}.</li>
-<li><b>No varicosa</b> de riesgo: omeprazol o pantoprazol <span class="v">80 mg</span> IV en bolo y luego 8 mg/h (5 amp de 40 mg en 200 mL de SSF a 8 mL/h). ${SUCQ}.</li>
+<li><b>Varicosa</b> (cirrótico o sospecha): terlipresina <span class="v">2 mg</span> IV cada 4 h; segunda línea, somatostatina <span class="v">250 µg</span> IV en bolo y luego 3 mg en 500 mL de SSF a 41 mL/h. La USVA lleva 1 vial de somatostatina; la terlipresina no está en sus hojas (hoja de dotación, 12/2026).</li>
+<li><b>No varicosa</b> de riesgo: omeprazol o pantoprazol <span class="v">80 mg</span> IV en bolo y luego 8 mg/h (5 amp de 40 mg en 200 mL de SSF a 8 mL/h). La USVA lleva 2 viales de pantoprazol 40 mg (hoja de dotación, 12/2026).</li>
 <li>Anticoagulados: anota el fármaco y la hora de la última dosis; reversión en el hospital${S}.</li></ol>`},
    {h:"Monitorizar", b:`<p>FC, TA, índice de shock, perfusión, conciencia, diuresis, débito (vómitos y heces), SpO2.</p>`},
    {h:"Traslado", b:`<p>Hospital con endoscopia urgente: en las primeras 24 h, en 12 h si es varicosa, o urgente en la HDA grave una vez estabilizado. Preaviso si hay shock (sangre y endoscopista).</p>`},
@@ -5289,7 +5411,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Sedación paliativa": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"INGESA, Guía de sedación paliativa (basada en el documento OMC-SECPAL): indicaciones, requisitos, pautas de midazolam, levomepromazina, fenobarbital y propofol.",
   blocks:[
    {h:"Valorar", b:`<p>Requisitos: <b>sufrimiento intenso por un síntoma refractario</b> (que no responde a los tratamientos disponibles en un plazo razonable: delirium hiperactivo, disnea, dolor, hemorragia masiva), situación de muerte inminente o muy próxima en la sedación en la agonía, <b>consentimiento</b> del paciente o, si no puede, de la familia, y registro en la historia. El consentimiento verbal basta si consta en la historia; no hace falta firmar ningún documento.</p>`},
@@ -5302,7 +5424,7 @@ Object.assign(CHAPTERS, {
  <tr><td>IV inducción y rescate</td><td>3 mg</td><td>4,5-6 mg</td></tr>
  <tr><td>IV continua</td><td>0,75 mg/h (18 mg/24 h)</td><td>0,7-1,5 mg/h</td></tr></table>
  Dosis máxima diaria: 160 mg.</li>
-<li><b>Delirium hiperactivo</b> refractario: levomepromazina SC 12,5-25 mg cada 6-8 h. ${SUCN}.</li>
+<li><b>Delirium hiperactivo</b> refractario: levomepromazina SC 12,5-25 mg cada 6-8 h. La USVA lleva 1 ampolla de Sinogan 25 mg (hoja de dotación, 12/2026).</li>
 <li>Tercera línea: fenobarbital 100 mg SC o IV (IV: 2 mg/kg lenta y 1 mg/kg/h) o propofol IV 1 mg/kg y 2 mg/kg/h.</li>
 <li>Mantén la analgesia opioide y trata los estertores; la morfina no se usa como inductor de la sedación${S}.</li></ol>`},
    {h:"Monitorizar", b:`<p>Nivel de sedación (${LK("calc-rass","RASS")} o Ramsay), confort, signos de sufrimiento; no se monitorizan constantes con objetivo de corregirlas${S}.</p>`},
@@ -6173,7 +6295,7 @@ Object.assign(CHAPTERS, {
 })();
 
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.20, 30/11/2026";
+const VERSION = "0.21, 07/12/2026";
 const COPY = "© 2026 David Rodríguez Pérez. Todos los derechos reservados."; // 0.20: al pie del inicio y en Ajustes → Acerca de
 const $ = s => document.querySelector(s);
 const store = {
@@ -6268,6 +6390,7 @@ function render(keepScroll){
   else if (h === "ajustes") viewSettings();
   else if (h === "pcr") viewPcr();
   else if (h === "revisar") viewReview();
+  else if (h === "usva") viewUsva();
   else viewHome();
   window.scrollTo(0, h.startsWith("i-") && !keepScroll ? 0 : y);
   headerH();
@@ -6298,7 +6421,7 @@ function viewHome(){
   h += "<h2>Por tipo de paciente</h2><div class=\"tgrid\">" + TYPES.map(t => '<a class="ttile" href="#t-' + t.n + '">' + numBox(t.n) + "<span>" + t.name + "</span></a>").join("") + "</div>";
   const rec = RECENT.map(id => BYID[id]).filter(Boolean).slice(0, 6);
   if (rec.length) h += "<h2>Recientes</h2>" + listHTML(rec, i => SECNAME[i.s], true);
-  h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a><a href="#revisar">Revisión</a></div><div class="tiles">';
+  h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a><a href="#revisar">Revisión</a><a href="#usva">Dotación USVA</a></div><div class="tiles">';
   const cnt = s => { const its = ITEMS.filter(i => i.s === s); return its.filter(i => i.ok).length + "/" + its.length; };
   h += SECTIONS.filter(s => s.id !== "patologias").map(s => '<a class="tile" href="#' + (s.link || "s-" + s.id) + '"><div><b>' + s.n + "</b><span>" + s.d + "</span></div>" + (s.link ? "" : "<em>" + cnt(s.id) + "</em>") + "</a>").join("");
   h += '</div><div class="foot">Chuletario SVA v' + VERSION + "<br>" + COPY + "</div>";
@@ -6356,7 +6479,7 @@ function viewDrugs(){
 function viewDrugsAZ(){
   setHead("Fármacos A-Z", true);
   const its = ITEMS.filter(i => i.k === "drug").sort((a, b) => a.t.localeCompare(b.t, "es"));
-  $("#main").innerHTML = '<div class="small" style="margin:0 2px 8px">' + its.length + ' fichas. <a href="#s-farmacos" id="backSheet">Volver a la hoja</a></div>' + listHTML(its, i => i.f.lines.map(l => (CATS.find(c => c[0] === l.cat) || [, ""])[1]).filter((v, k, a) => a.indexOf(v) === k).join(", "), true);
+  $("#main").innerHTML = '<div class="small" style="margin:0 2px 8px">' + its.length + ' fichas. <a href="#s-farmacos" id="backSheet">Volver a la hoja</a></div>' + listHTML(its, i => i.f.lines.map(l => (CATS.find(c => c[0] === l.cat) || [, ""])[1]).filter((v, k, a) => a.indexOf(v) === k).join(", ") + (usvaDe(i.f.id).length ? "" : " · no está en la dotación USVA"), true);
   $("#backSheet").addEventListener("click", e => { e.preventDefault(); viewDrugs(); });
 }
 function sheetCard(d){
@@ -6367,10 +6490,34 @@ function sheetCard(d){
     d.L.map(l => '<div class="ln">' + lineHTML(l) + "</div>").join("") + "</div>";
 }
 let DRUG_TAB = "dosis";
+/* 0.21: qué lleva la USVA, según las hojas de dotación (src/data_usva.js) */
+const usvaCount = x => x.c == null ? "" : " ×" + x.c;
+function usvaBox(f){
+  const its = usvaDe(f.id), nota = USVA_NOTA[f.id];
+  if (its.length) return '<div class="usva si"><b>En la USVA</b>' + its.map(x => '<div class="ln">' + esc(x.n) + usvaCount(x) + ' <span class="sub">· ' + esc(x.g) + " · " + esc(x.u) + "</span></div>").join("") + (nota ? '<div class="ln">' + esc(nota) + "</div>" : "") + '<a href="#usva">Ver toda la dotación</a></div>';
+  return '<div class="usva no"><b>No está en las hojas de dotación de la USVA</b> (ampulario y mochila circulatoria, ' + USVA_FECHA + ').' + (nota ? " " + esc(nota) : "") + ' El tratamiento sigue aquí aunque no lo lleves. <a href="#usva">Ver la dotación</a></div>';
+}
+function viewUsva(){
+  setHead("Dotación de la USVA", true);
+  const ubic = USVA.map(x => x.u).filter((v, i, a) => a.indexOf(v) === i);
+  const fuera = FICHAS.filter(f => !usvaDe(f.id).length);
+  let h = band(0, "Dotación de la USVA", USVA.length + " fármacos en las hojas", "") +
+    '<div class="card small">' + esc(USVA_FUENTE) + '. Lo que no aparece aquí puede ir en la nevera o en otra mochila. Si cambia la dotación, pásame las hojas nuevas. «×?» es un número que no se lee en la foto.</div>';
+  ubic.forEach(u => {
+    const its = USVA.filter(x => x.u === u);
+    h += "<h2>" + esc(u) + "<small>" + its.length + "</small></h2><div class=\"list\">" + its.map(x => {
+      const inner = "<span>" + esc(x.n) + (x.c == null ? " ×?" : " ×" + x.c) + '<span class="sub">' + esc(x.g) + "</span></span>";
+      return x.f && BYID["far-" + x.f] ? '<a class="row" href="#i-far-' + x.f + '">' + inner + '<span class="st">›</span></a>' : '<div class="row">' + inner + "</div>";
+    }).join("") + "</div>";
+  });
+  h += "<h2>Fichas que no están en estas hojas<small>" + fuera.length + "</small></h2>" + listHTML(fuera.map(f => BYID["far-" + f.id]), i => USVA_NOTA[i.f.id] || "", true);
+  $("#main").innerHTML = h;
+}
 function drugBody(it, body){
   const f = it.f;
   let h = "";
-  if (f.pres && f.pres.length) h += '<div class="pres-l">' + f.pres.map(p => '<span class="pchip">' + p[0] + "</span>").join("") + "</div>";
+  h += usvaBox(f);
+  if (f.pres && f.pres.length) h += '<div class="pres-l">' + f.pres.map(p => usvaPres(f.id, p[0]) ? '<span class="pchip usv" title="La lleva la USVA">' + p[0] + ' <b>· USVA</b></span>' : '<span class="pchip">' + p[0] + "</span>").join("") + "</div>";
   const hasCalc = (f.pres || []).some(p => p[1]) || f.perf || f.carga;
   const tabs = [["dosis","Dosis"]].concat(hasCalc ? [["calc","Calcular"]] : []).concat([["ficha","Ficha"]]);
   if (!tabs.some(t => t[0] === DRUG_TAB)) DRUG_TAB = "dosis";
@@ -6951,7 +7098,7 @@ function pcrText(){
 let IDX = null;
 function itemText(it){
   let t = it.t + " " + it.groups.join(" ") + " " + SECNAME[it.s] + " " + (TYPENAME[it.cat] || "") + " " + (ALIAS[it.id] || "");
-  if (it.k === "drug") t += " " + (it.f.alias || "") + " " + (it.f.pres || []).map(p => p[0]).join(" ") + " " + it.f.lines.map(l => (l.label || "") + " " + l.L.map(lineHTML).join(" ")).join(" ");
+  if (it.k === "drug") t += " " + (it.f.alias || "") + " " + usvaDe(it.f.id).map(x => x.n + " " + x.g).join(" ") + " " + (it.f.pres || []).map(p => p[0]).join(" ") + " " + it.f.lines.map(l => (l.label || "") + " " + l.L.map(lineHTML).join(" ")).join(" ");
   if (it.def) t += " " + (it.def.src || "") + " " + (it.def.html || "") + " " + (it.def.f || []).map(x => x.l).join(" ");
   if (it.ch){ const bl = it.ch.fromHems ? HEMS.map(s => s.t + " " + s.b) : (it.ch.blocks || []).map(b => b.h + " " + (b.f ? b.f() : b.b)); t += " " + bl.join(" "); }
   return t;

@@ -1,5 +1,5 @@
 /* Chuletario — service worker: todo en caché, funciona sin conexión. La versión la pone build.py. */
-const CACHE = "chuletario-a982e04a0e";
+const CACHE = "chuletario-69cd96297e";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 /* Si viene de la v0.14 o anterior (caché «chuletario-v0.x», sin aviso de versión), se activa sola. */
 self.addEventListener("install", e => {

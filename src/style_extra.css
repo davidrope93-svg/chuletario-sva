@@ -144,3 +144,11 @@ main{zoom:var(--z,1)}
 /* tablas anchas de los capítulos: se desplazan dentro de su caja en vez de ensanchar la página */
 details.sec .bd table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 details.sec .bd th,details.sec .bd td{min-width:64px}
+
+/* 0.21: dotación de la USVA en la ficha */
+.usva{border-radius:12px;padding:9px 12px;margin:0 0 10px;font-size:15px;border:1px solid var(--bd)}
+.usva .ln{margin-top:3px}.usva .sub{color:var(--mut,inherit);opacity:.8;font-size:13.5px}
+.usva a{display:inline-block;margin-top:5px;font-size:14px}
+.usva.si{border-color:color-mix(in srgb,var(--ok) 50%,var(--bd));background:color-mix(in srgb,var(--ok) 8%,var(--sf))}.usva.si>b{color:var(--ok)}
+.usva.no{border-color:color-mix(in srgb,var(--acc) 45%,var(--bd));background:color-mix(in srgb,var(--acc) 7%,var(--sf))}.usva.no>b{color:var(--acc)}
+.pchip.usv{border-color:var(--ok)}.pchip.usv b{color:var(--ok)}

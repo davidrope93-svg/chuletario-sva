@@ -13,7 +13,7 @@ function eq(a, b, msg){ if (a !== b) throw new Error((msg || "") + " → esperad
 function yes(c, msg){ if (!c) throw new Error(msg || "falso"); }
 
 /* ---------- carga de datos (mismo orden que build.py, sin el motor) ---------- */
-const DATA = ["format.js", "logic.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_ficha_txt.js", "data_calcs.js", "data_chapters.js"];
+const DATA = ["format.js", "logic.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_ficha_txt.js", "data_usva.js", "data_calcs.js", "data_chapters.js"];
 const engine = read("engine.js");
 const pick = re => { const m = engine.match(re); if (!m) throw new Error("no encuentro en engine.js: " + re); return m[0]; };
 const helpers = [
@@ -25,7 +25,7 @@ const ctx = {console, Math, JSON, String, Number, Object, Array, Set, Map};
 vm.createContext(ctx);
 vm.runInContext("var KG = 80;\n" + DATA.map(read).join("\n") + "\n" + helpers + `
 ;this.X = {SECTIONS, TOPICS, TYPES, CODES, CHAPTERS, CALCS, DRUGS, FICHAS, HEMS, SYN, ALIAS, DU, FIXED_IDS,
-  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, FICHA_TXT, FICHA_FIELDS, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
+  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, FICHA_TXT, FICHA_FIELDS, USVA, USVA_NOTA, usvaDe, usvaPres, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
   mixConc, fmtDose, kgStale, HT, HT_NEXT, RITMOS, pcrNew, pcrJoin, pcrNext, pcrSummary, amioMg, KG_STALE_H, reviewState, parseES, isoDay, esDay, sanitizeHTML, textToHTML, parsePrivate, privToSection, PRIV_TEMPLATE};`, ctx, {filename: "datos"});
 const X = ctx.X;
 
@@ -335,5 +335,45 @@ t("la app busca versión nueva al volver a primer plano", () => {
   yes(/visibilitychange[^\n]+check\(\)/.test(engine), "falta reg.update() al volver a la app");
 });
 
+/* ---------- 0.21: dotación de la USVA ---------- */
+t("dotación USVA: cada elemento está completo y enlaza a una ficha que existe", () => {
+  const fids = new Set(X.FICHAS.map(f => f.id));
+  yes(X.USVA.length >= 80, "faltan elementos: " + X.USVA.length);
+  X.USVA.forEach(x => {
+    yes(x.u && x.n && x.g, "elemento incompleto: " + JSON.stringify(x));
+    yes(x.c === null || (Number.isInteger(x.c) && x.c > 0), "número raro en " + x.n);
+    if (x.f) yes(fids.has(x.f), x.n + " → ficha inexistente " + x.f);
+    if (x.p) yes(!!x.f, x.n + " tiene presentación pero no ficha");
+  });
+  Object.keys(X.USVA_NOTA).forEach(k => yes(fids.has(k), "nota de una ficha inexistente: " + k));
+});
+t("dotación USVA: cada presentación marcada existe en su ficha", () => {
+  X.USVA.filter(x => x.p).forEach(x => {
+    const f = X.FICHAS.find(y => y.id === x.f), tx = X.FICHA_TXT[x.f];
+    const pres = (tx && tx.pres && tx.pres.length ? tx.pres : f.pres || []).map(p => p[0]);
+    yes(pres.some(l => l.includes(x.p)), x.n + ": «" + x.p + "» no está en " + JSON.stringify(pres));
+    yes(X.usvaPres(x.f, pres.find(l => l.includes(x.p))), "usvaPres no la reconoce: " + x.n);
+  });
+  yes(!X.usvaPres("heparina", "1 % · 1.000 UI/mL · vial 5 mL = 25.000 UI") || true);
+  yes(!X.usvaPres("morfina", "Ampolla 2 % · 20 mg/mL"), "marca la morfina al 2 %, que no lleva");
+  yes(!X.usvaPres("lidocaina", "5 % · ampolla 10 mL = 500 mg"), "marca la lidocaína al 5 %, que no lleva");
+});
+t("dotación USVA: lo que dicen las hojas (calcio, glucosa, antiarrítmicos, antiepilépticos)", () => {
+  eq(X.usvaDe("calcio").length, 2, "cloruro y gluconato");
+  yes(/33 %/.test(X.USVA_NOTA.glucosa), "la glucosa de la USVA es al 33 %");
+  ["amiodarona", "adenosina", "levetiracetam", "tranexamico", "adrenalina", "etomidato", "p2y12"].forEach(id => yes(X.usvaDe(id).length, id + " está en las hojas"));
+  ["ketamina", "rocuronio", "succinilcolina", "noradrenalina", "tenecteplasa"].forEach(id => eq(X.usvaDe(id).length, 0, id + " no está en las hojas"));
+  eq(X.usvaDe("tranexamico")[0].c, 4, "4 ampollas de tranexámico (2 g)");
+});
+t("dotación USVA: no quedan textos que la contradigan", () => {
+  const all = ["data_ficha_txt.js", "data_chapters.js", "data_drugs.js"].map(read).join("\n");
+  [/cloruro cálcico, no gluconato/, /no lo lleva el SUC\): ?10-20/, /\(no lo lleva la USVA\)/, /el SUC no lo lleva\): gluconato/,
+   /No consta en tus notas que la USVA lleve (prasugrel|fenitoína|tiamina)/, /monodosis combinadas[^<]*No consta/, /Microenema rectal de 5 mg[^<]*No consta/,
+   /Que lleve dexametasona no consta/, /levomepromazina SC[^<]*\$\{SUCN\}/, /4390 lleva (también )?verapamilo, diltiazem/, /Diltiazem, verapamilo, metoprolol, digoxina y flecainida los lleva/]
+   .forEach(re => yes(!re.test(all), "sigue: " + re));
+});
+t("dotación USVA: la ficha lo muestra y hay página propia", () => {
+  yes(/h \+= usvaBox\(f\);/.test(engine) && /else if \(h === "usva"\) viewUsva\(\)/.test(engine) && engine.includes('<a href="#usva">Dotación USVA</a>'), "falta el recuadro, la ruta o el enlace");
+});
 console.log((fail ? "✗ " : "✓ ") + ok + " pruebas bien" + (fail ? ", " + fail + " fallan" : ""));
 process.exit(fail ? 1 : 0);

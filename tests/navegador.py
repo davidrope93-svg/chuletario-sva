@@ -66,7 +66,7 @@ async def main():
         version = await pg.evaluate("VERSION")
 
         # ---------- todas las pantallas ----------
-        rutas = ["inicio", "indice", "favoritos", "notas", "ajustes", "revisar", "pcr", "s-farmacos"]
+        rutas = ["inicio", "indice", "favoritos", "notas", "ajustes", "revisar", "pcr", "s-farmacos", "usva"]
         rutas += await pg.evaluate("SECTIONS.map(s => 's-' + s.id)")
         rutas += await pg.evaluate("TYPES.map(t => 't-' + t.n)")
         malas = []
@@ -155,6 +155,15 @@ async def main():
         prueba("pasar a la ISBAR rellena la situación", "3 del DEA" in s_val and "Adrenalina: 1 mg" in s_val, s_val)
         a_val = await pg.evaluate("document.querySelector('[data-k=a]').value")
         prueba("pasar a la ISBAR rellena la evaluación", "Hipovolemia" in a_val and "ETCO2: 22" in a_val, a_val)
+
+        # ---------- dotación USVA (0.21) ----------
+        await ir("i-far-amiodarona")
+        prueba("la ficha dice que la USVA la lleva", await pg.evaluate("!!document.querySelector('.usva.si') && document.querySelector('.pchip.usv') !== null"))
+        await ir("i-far-ketamina")
+        prueba("la ficha dice que no está en la dotación", await pg.evaluate("!!document.querySelector('.usva.no')"))
+        await ir("usva")
+        txt = await pg.evaluate("document.querySelector('#main').innerText")
+        prueba("página de la dotación", "Ampulario · hoja 4" in txt and "Fichas que no están" in txt and not await desborda(), txt[:120])
 
         # ---------- revisión ----------
         await ir("i-pat-codigo-ictus")
