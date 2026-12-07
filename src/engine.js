@@ -1,5 +1,5 @@
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.22, 07/12/2026";
+const VERSION = "0.23, 07/12/2026";
 const COPY = "© 2026 David Rodríguez Pérez. Todos los derechos reservados."; // 0.20: al pie del inicio y en Ajustes → Acerca de
 const $ = s => document.querySelector(s);
 const store = {
@@ -183,7 +183,7 @@ function viewDrugs(){
 function viewDrugsAZ(){
   setHead("Fármacos A-Z", true);
   const its = ITEMS.filter(i => i.k === "drug").sort((a, b) => a.t.localeCompare(b.t, "es"));
-  $("#main").innerHTML = '<div class="small" style="margin:0 2px 8px">' + its.length + ' fichas. <a href="#s-farmacos" id="backSheet">Volver a la hoja</a></div>' + listHTML(its, i => i.f.lines.map(l => (CATS.find(c => c[0] === l.cat) || [, ""])[1]).filter((v, k, a) => a.indexOf(v) === k).join(", ") + (usvaDe(i.f.id).length ? "" : " · no está en la dotación USVA"), true);
+  $("#main").innerHTML = '<div class="small" style="margin:0 2px 8px">' + its.length + ' fichas. <a href="#s-farmacos" id="backSheet">Volver a la hoja</a></div>' + listHTML(its, i => i.f.lines.map(l => (CATS.find(c => c[0] === l.cat) || [, ""])[1]).filter((v, k, a) => a.indexOf(v) === k).join(", ") + (usvaEstado(i.f.id) === "no" ? " · no la lleva la USVA" : ""), true);
   $("#backSheet").addEventListener("click", e => { e.preventDefault(); viewDrugs(); });
 }
 function sheetCard(d){
@@ -197,32 +197,34 @@ let DRUG_TAB = "dosis";
 /* 0.21: qué lleva la USVA, según las hojas de dotación (src/data_usva.js) */
 const usvaCount = x => x.c == null ? "" : " ×" + x.c;
 function usvaBox(f){
-  const its = usvaDe(f.id), nota = USVA_NOTA[f.id];
-  if (its.length) return '<div class="usva si"><b>En la USVA</b>' + its.map(x => '<div class="ln">' + esc(x.n) + usvaCount(x) + ' <span class="sub">· ' + esc(x.g) + " · " + esc(x.u) + "</span></div>").join("") + (nota ? '<div class="ln">' + esc(nota) + "</div>" : "") + '<a href="#usva">Ver toda la dotación</a></div>';
-  return '<div class="usva no"><b>No está en las hojas de dotación de la USVA</b> (ampulario y mochila circulatoria, ' + USVA_FECHA + ').' + (nota ? " " + esc(nota) : "") + ' El tratamiento sigue aquí aunque no lo lleves. <a href="#usva">Ver la dotación</a></div>';
+  const its = usvaDe(f.id), nota = USVA_NOTA[f.id], st = usvaEstado(f.id);
+  if (st === "mochila") return '<div class="usva si"><b>En la mochila de la USVA</b>' + its.map(x => '<div class="ln">' + esc(x.n) + usvaCount(x) + ' <span class="sub">· ' + esc(x.g) + " · " + esc(x.u) + "</span></div>").join("") + (nota ? '<div class="ln">' + esc(nota) + "</div>" : "") + '<a href="#usva">Ver toda la dotación</a></div>';
+  if (st === "no") return '<div class="usva no"><b>' + esc(USVA_NO[f.id]) + '</b> El tratamiento sigue aquí como referencia. <a href="#usva">Ver la dotación</a></div>';
+  return '<div class="usva si"><b>En la USVA</b>, en el ampulario general (no va en la mochila).' + (nota ? " " + esc(nota) : "") + ' <a href="#usva">Ver la dotación</a></div>';
 }
 function viewUsva(){
   setHead("Dotación de la USVA", true);
   const ubic = USVA.map(x => x.u).filter((v, i, a) => a.indexOf(v) === i);
-  const fuera = FICHAS.filter(f => !usvaDe(f.id).length);
-  let h = band(0, "Dotación de la USVA", USVA.length + " fármacos en las hojas", "") +
-    '<div class="card small">' + esc(USVA_FUENTE) + '. Lo que no aparece aquí puede ir en la nevera o en otra mochila. Si cambia la dotación, pásame las hojas nuevas. «×?» es un número que no se lee en la foto.</div>';
+  const amp = FICHAS.filter(f => usvaEstado(f.id) === "ampulario"), no = FICHAS.filter(f => usvaEstado(f.id) === "no");
+  let h = band(0, "Dotación de la USVA", USVA.length + " fármacos en la mochila", "") +
+    '<div class="card small">' + esc(USVA_FUENTE) + '. Lo que no va en la mochila está en el ampulario general de la unidad, salvo la ketamina (se coge del hospital) y la tenecteplasa (no se lleva).</div>';
   ubic.forEach(u => {
     const its = USVA.filter(x => x.u === u);
     h += "<h2>" + esc(u) + "<small>" + its.length + "</small></h2><div class=\"list\">" + its.map(x => {
-      const inner = "<span>" + esc(x.n) + (x.c == null ? " ×?" : " ×" + x.c) + '<span class="sub">' + esc(x.g) + "</span></span>";
+      const inner = "<span>" + esc(x.n) + usvaCount(x) + '<span class="sub">' + esc(x.g) + "</span></span>";
       return x.f && BYID["far-" + x.f] ? '<a class="row" href="#i-far-' + x.f + '">' + inner + '<span class="st">›</span></a>' : '<div class="row">' + inner + "</div>";
     }).join("") + "</div>";
   });
-  h += "<h2>Fichas que no están en estas hojas<small>" + fuera.length + "</small></h2>" + listHTML(fuera.map(f => BYID["far-" + f.id]), i => USVA_NOTA[i.f.id] || "", true);
+  h += "<h2>En el ampulario general<small>" + amp.length + "</small></h2>" + listHTML(amp.map(f => BYID["far-" + f.id]), i => USVA_NOTA[i.f.id] || "", true);
+  h += "<h2>No los lleva la USVA<small>" + no.length + "</small></h2>" + listHTML(no.map(f => BYID["far-" + f.id]), i => USVA_NO[i.f.id], true);
   $("#main").innerHTML = h;
 }
 /* 0.22: aviso si la dosis (o lo que lleva la mezcla de una perfusión) pasa de lo que hay en las hojas de dotación */
 function usvaWarn(f, P, need, mezcla){
   const s = usvaStock(f.id, f.pres, P);
   if (!s || s.tot == null || !(need > s.tot + 1e-9)) return "";
-  return '<div class="dw">' + (mezcla ? "La mezcla lleva más de lo que hay en la USVA" : "Pasa de lo que lleva la USVA") + ": " + out(s.tot) + " " + P[2] +
-    " (" + s.rel.map(([x, q]) => x.c + " × " + num(q[3]) + " " + P[2]).join(" + ") + ").</div>";
+  return '<div class="dw">' + (mezcla ? "La mezcla lleva más de lo que va en la mochila" : "Pasa de lo que va en la mochila") + ": " + out(s.tot) + " " + P[2] +
+    " (" + s.rel.map(([x, q]) => x.c + " × " + num(q[3]) + " " + P[2]).join(" + ") + "). Lo que falte, del ampulario general.</div>";
 }
 function drugBody(it, body){
   const f = it.f;

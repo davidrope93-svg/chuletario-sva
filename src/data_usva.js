@@ -2,9 +2,9 @@
    Transcrita de las fotos de las hojas de la mochila circulatoria y del ampulario que pasó David el 07/12/2026.
    Cada elemento: {u: ubicación, n: tal cual en la hoja, g: qué es, c: número (null = ilegible en la foto),
                    f: id de la ficha del chuletario (o ""), p: texto de la presentación de la ficha que corresponde (o "")}.
-   Lo que no aparece aquí puede ir en la nevera o en otra mochila: la app dice «no está en estas hojas», no «no lo lleva». */
+   Lo que no aparece aquí va en el ampulario general de la unidad, salvo lo que está en USVA_NO. */
 const USVA_FECHA = "07/12/2026";
-const USVA_FUENTE = "Hojas de dotación de la mochila circulatoria y del ampulario de la USVA (fotos del " + USVA_FECHA + ")";
+const USVA_FUENTE = "Hojas de dotación de la mochila de la USVA (fotos del " + USVA_FECHA + ")";
 const USVA = [
  {u:"Kit adrenalina", n:"Adrenalina", g:"Adrenalina 1 mg/1 mL", c:20, f:"adrenalina", p:"1 mg/1 mL"},
 
@@ -37,8 +37,8 @@ const USVA = [
  {u:"Ampulario · hoja 2", n:"Beloken 5 mg", g:"Metoprolol 5 mg/5 mL", c:3, f:"", p:""},
  {u:"Ampulario · hoja 2", n:"Bicarbonato 1 M 10 mL", g:"Bicarbonato 1 M, ampolla 10 mL = 10 mEq", c:4, f:"bicarbonato", p:"Ampolla 1 M"},
  {u:"Ampulario · hoja 2", n:"Cloruro de calcio", g:"Cloruro cálcico 10 %", c:1, f:"calcio", p:""},
- {u:"Ampulario · hoja 2", n:"Cloruro de potasio (ClK)", g:"Cloruro potásico (la hoja no dice si es 1 M o 2 M)", c:1, f:"kcl", p:""},
- {u:"Ampulario · hoja 2", n:"Cloruro de sodio (ClNa)", g:"Cloruro sódico concentrado (la hoja no dice la concentración)", c:2, f:"", p:""},
+ {u:"Ampulario · hoja 2", n:"Cloruro de potasio (ClK)", g:"Cloruro potásico 1 M (1 mEq/mL)", c:1, f:"kcl", p:"1 M (1 mEq/mL)"},
+ {u:"Ampulario · hoja 2", n:"Cloruro de sodio (ClNa)", g:"Cloruro sódico al 20 %", c:2, f:"", p:""},
 
  {u:"Ampulario · hoja 3", n:"Digoxina 0,5 mg", g:"Digoxina 0,5 mg", c:2, f:"", p:""},
  {u:"Ampulario · hoja 3", n:"Dexametasona 4 mg", g:"Dexametasona 4 mg", c:2, f:"corticoides", p:""},
@@ -97,17 +97,17 @@ const USVA = [
  {u:"Mochila circulatoria · pastillero", n:"Propranolol", g:"Propranolol comprimido", c:2, f:"", p:""},
  {u:"Mochila circulatoria · pastillero", n:"Efient", g:"Prasugrel", c:null, f:"p2y12", p:"Prasugrel"}
 ];
-/* Notas por ficha: lo que dicen tus notas de lo que no está en estas hojas, o una aclaración */
-const USVA_NOTA = {
-  noradrenalina:"Tus notas creen que la lleva: puede ir en otra mochila.",
-  succinilcolina:"En un aviso de 11/2026 la USVA la tenía (tus notas): puede ir en la nevera.",
-  rocuronio:"En un aviso de 11/2026 la USVA no lo tenía (tus notas).",
-  ketamina:"En un aviso de 11/2026 la USVA no la tenía (tus notas).",
-  insulina:"Tus notas dicen que la lleva: puede ir en la nevera.",
-  hidroxocobalamina:"Tus notas dicen que la lleva (Cyanokit): puede ir en otra mochila.",
-  glucagon:"Puede ir en la nevera.",
-  glucosa:"En estas hojas solo hay glucosa al 33 % (Glucocemín, 2 ampollas de 10 mL = 3,3 g cada una). 20 g de glucosa son unas 6 ampollas al 33 % (60 mL)."
+/* 0.23: David (07/12/2026): las hojas son la mochila; todo lo demás va en el ampulario general de la unidad,
+   salvo la ketamina (se coge del hospital) y la tenecteplasa (no se lleva). */
+const USVA_NO = {
+  tenecteplasa:"La USVA no lleva tenecteplasa.",
+  ketamina:"La USVA no la lleva: se coge del hospital cuando hace falta."
 };
+const USVA_NOTA = {
+  glucosa:"En la mochila va glucosa al 33 % (Glucocemín, ampolla 10 mL = 3,3 g): 20 g son unas 6 ampollas (60 mL)."
+};
+/* "mochila": en las hojas · "ampulario": en el ampulario general · "no": no la lleva */
+function usvaEstado(fid){ return usvaDe(fid).length ? "mochila" : USVA_NO[fid] ? "no" : "ampulario"; }
 /* Fichas a las que una hoja de dotación lleva: estado por ficha */
 function usvaDe(fid){ return USVA.filter(x => x.f === fid); }
 function usvaPres(fid, label){ return usvaDe(fid).some(x => x.p && label.includes(x.p)); }
