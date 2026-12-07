@@ -1251,7 +1251,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Síndrome vertiginoso": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 14.3 (HINTS en la tabla 14.3-1, tratamiento sintomático, VPPB, neuronitis vestibular).",
   blocks:[
    {h:"Valorar", b:`<p><b>¿Central o periférico?</b> HINTS, solo en vértigo continuo con nistagmo y paciente colaborador:</p>
@@ -1270,7 +1270,7 @@ Object.assign(CHAPTERS, {
  <li><span class="w">No combines neurolépticos con metoclopramida</span>: más extrapiramidalismo sin más efecto.</li></ul></li>
 <li>VPPB: maniobra de Epley (no en cervicoartrosis, estenosis carotídea o cardiopatía avanzada).</li></ol>`},
    {h:"Monitorizar", b:`<p>Exploración neurológica repetida, TA, vómitos, SpO2 si recibe benzodiacepinas.</p>`},
-   {h:"Notas", b:`<p>No consta que la USVA lleve sulpirida, dimenhidrinato ni droperidol.</p>`}
+   {h:"Notas", b:`<p>La USVA lleva sulpirida (Dogmatil 100 mg, 1 en el ampulario; hoja de dotación, 12/2026). El dimenhidrinato y el droperidol no están en sus hojas.</p>`}
   ]
  },
 
@@ -2109,7 +2109,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Crisis tirotóxica": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 6.3 (crisis tirotóxica: betabloqueo, inhibición de la conversión periférica, complicaciones: hipertermia, insuficiencia cardiaca, arritmias).",
   blocks:[
    {h:"Valorar", b:`<p>Hipertiroidismo conocido o bocio, con fiebre, taquicardia desproporcionada o FA rápida, insuficiencia cardiaca, agitación, delirium o coma, vómitos y diarrea, ictericia. Desencadenantes: infección, cirugía, contraste yodado, amiodarona, abandono del tratamiento, parto${S}.</p>`},
@@ -2122,7 +2122,7 @@ Object.assign(CHAPTERS, {
 <li>FA o insuficiencia cardiaca: ${LK("pat-fibrilacion-auricular","FA")}, ${LK("pat-insuficiencia-cardiaca-aguda-y-eap","ICA")}.</li>
 <li>Tionamidas, yodo, litio, colestiramina: en el hospital.</li></ol>`},
    {h:"Monitorizar", b:`<p>Temperatura, FC y ritmo, TA, conciencia, signos de insuficiencia cardiaca.</p>`},
-   {h:"Notas", b:`<p>El TMU no recoge el metoprolol para la crisis tirotóxica (asterisco). No consta que la USVA lleve propranolol ni esmolol.</p>`}
+   {h:"Notas", b:`<p>El TMU no recoge el metoprolol para la crisis tirotóxica (asterisco). La USVA lleva propranolol oral (2 en el pastillero de la mochila circulatoria; hoja de dotación, 12/2026); el esmolol no está en sus hojas.</p>`}
   ]
  },
 

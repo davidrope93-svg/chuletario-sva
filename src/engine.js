@@ -1,5 +1,5 @@
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.21, 07/12/2026";
+const VERSION = "0.22, 07/12/2026";
 const COPY = "© 2026 David Rodríguez Pérez. Todos los derechos reservados."; // 0.20: al pie del inicio y en Ajustes → Acerca de
 const $ = s => document.querySelector(s);
 const store = {
@@ -217,6 +217,13 @@ function viewUsva(){
   h += "<h2>Fichas que no están en estas hojas<small>" + fuera.length + "</small></h2>" + listHTML(fuera.map(f => BYID["far-" + f.id]), i => USVA_NOTA[i.f.id] || "", true);
   $("#main").innerHTML = h;
 }
+/* 0.22: aviso si la dosis (o lo que lleva la mezcla de una perfusión) pasa de lo que hay en las hojas de dotación */
+function usvaWarn(f, P, need, mezcla){
+  const s = usvaStock(f.id, f.pres, P);
+  if (!s || s.tot == null || !(need > s.tot + 1e-9)) return "";
+  return '<div class="dw">' + (mezcla ? "La mezcla lleva más de lo que hay en la USVA" : "Pasa de lo que lleva la USVA") + ": " + out(s.tot) + " " + P[2] +
+    " (" + s.rel.map(([x, q]) => x.c + " × " + num(q[3]) + " " + P[2]).join(" + ") + ").</div>";
+}
 function drugBody(it, body){
   const f = it.f;
   let h = "";
@@ -248,7 +255,7 @@ function drugCalc(f, P){
   const pres = (f.pres || []).filter(p => p[1]);
   let h = "";
   if (pres.length){
-    h += '<h2>Bolo</h2><div class="card"><label class="f">Presentación<select id="bPres">' + pres.map((p, i) => '<option value="' + i + '">' + p[0] + "</option>").join("") + '</select></label>' +
+    h += '<h2>Bolo</h2><div class="card"><label class="f">Presentación<select id="bPres">' + pres.map((p, i) => '<option value="' + i + '">' + p[0] + (usvaPres(f.id, p[0]) ? " · USVA" : "") + "</option>").join("") + '</select></label>' +
       '<div class="grid" style="margin-top:10px"><label class="f">Dosis<input id="bDose" type="number" inputmode="decimal" placeholder="—"></label><label class="f">Unidad<select id="bU"></select></label></div><div class="res" id="bRes"></div></div>';
   }
   (f.perf || []).forEach((p, i) => {
@@ -273,7 +280,7 @@ function drugCalc(f, P){
       const tot = perKg ? d * KG : d, ml = tot / p[1];
       let s = (perKg ? num(d) + " " + p[2] + "/kg × " + num(KG) + " kg = " : "") + '<span class="big">' + out(tot) + " " + p[2] + "</span> → <span class=\"big\">" + out(ml) + " mL</span>";
       if (p[3]){ const n = Math.ceil(tot / p[3] - 1e-9), vial = /vial/i.test(p[0]); s += "<br>Abre " + n + " " + (vial ? (n === 1 ? "vial" : "viales") : (n === 1 ? "ampolla" : "ampollas")) + " de " + num(p[3]) + " " + p[2]; }
-      $("#bRes").innerHTML = s;
+      $("#bRes").innerHTML = s + usvaWarn(f, p, tot);
     };
     units(); $("#bPres").addEventListener("change", () => { units(); runB(); });
     ["#bDose","#bU"].forEach(s => { $(s).addEventListener("input", runB); $(s).addEventListener("change", runB); }); runB();
@@ -289,7 +296,8 @@ function drugCalc(f, P){
       const ugh = DU[p.du][1](dose, KG), mlh = ugh / conc;
       const need = ui ? out(ugh) + " UI/h" : ugh >= 1000 ? out(ugh/1000) + " mg/h" : out(ugh) + " µg/h";
       q(".pRes").innerHTML = '<span class="big">' + out(mlh) + " mL/h</span><br>Concentración " + (ui ? out(conc) + " UI/mL" : conc >= 1000 ? out(conc/1000) + " mg/mL" : out(conc) + " µg/mL") + " · necesita " + need +
-        "<br>Goteo sin bomba ≈ " + out(mlh/3) + " gotas/min" + (mlh > 0 ? " · la mezcla dura " + Math.floor(vol/mlh) + " h " + String(Math.round((vol/mlh % 1)*60)).padStart(2, "0") + " min" : "");
+        "<br>Goteo sin bomba ≈ " + out(mlh/3) + " gotas/min" + (mlh > 0 ? " · la mezcla dura " + Math.floor(vol/mlh) + " h " + String(Math.round((vol/mlh % 1)*60)).padStart(2, "0") + " min" : "") +
+        usvaWarn(f, [p.l, null, p.u, null], amt, true);
     };
     const runR = () => {
       const amt = pv(q(".pAmt")), vol = pv(q(".pVol")), rate = pv(q(".pRate")), conc = mixConc(amt, p.u, vol);

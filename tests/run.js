@@ -25,7 +25,7 @@ const ctx = {console, Math, JSON, String, Number, Object, Array, Set, Map};
 vm.createContext(ctx);
 vm.runInContext("var KG = 80;\n" + DATA.map(read).join("\n") + "\n" + helpers + `
 ;this.X = {SECTIONS, TOPICS, TYPES, CODES, CHAPTERS, CALCS, DRUGS, FICHAS, HEMS, SYN, ALIAS, DU, FIXED_IDS,
-  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, FICHA_TXT, FICHA_FIELDS, USVA, USVA_NOTA, usvaDe, usvaPres, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
+  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, FICHA_TXT, FICHA_FIELDS, USVA, USVA_NOTA, usvaDe, usvaPres, usvaStock, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
   mixConc, fmtDose, kgStale, HT, HT_NEXT, RITMOS, pcrNew, pcrJoin, pcrNext, pcrSummary, amioMg, KG_STALE_H, reviewState, parseES, isoDay, esDay, sanitizeHTML, textToHTML, parsePrivate, privToSection, PRIV_TEMPLATE};`, ctx, {filename: "datos"});
 const X = ctx.X;
 
@@ -306,6 +306,23 @@ t("resumen para la ISBAR", () => {
 });
 
 /* ---------- construcción ---------- */
+t("0.22: existencias de la USVA para el aviso de la calculadora", () => {
+  const P = id => { const f = X.FICHAS.find(x => x.id === id), x = X.FICHA_TXT[id]; return (x && x.pres && x.pres.length ? x.pres : f.pres) || []; };
+  const S = (id, re) => { const pr = P(id), p = re ? pr.find(q => re.test(q[0])) : pr[0]; return X.usvaStock(id, pr, p); };
+  eq(S("adenosina").tot, 30); eq(S("amiodarona").tot, 450); eq(S("midazolam", /1 mg\/mL/).tot, 45, "midazolam: cuenta las de 15 mg");
+  eq(S("diazepam").tot, 10, "diazepam IV: el Stesolid y el oral no cuentan"); eq(S("heparina").tot, 30000);
+  eq(S("magnesio").tot, 1500); eq(S("bicarbonato").tot, 40); eq(S("levetiracetam").tot, 2000); eq(S("naloxona").tot, 0.8);
+  eq(S("no-opioides", /Metamizol/).tot, 2000); eq(S("no-opioides", /Paracetamol/), null, "el paracetamol IV no está");
+  eq(S("antiemeticos", /Ondansetr/).tot, 8); eq(S("broncodilatadores", /Salbutamol para/).tot, null, "salbutamol: sin cantidad por ampolla");
+  eq(S("noradrenalina"), null);
+  eq(X.usvaStock("fentanilo", P("fentanilo"), ["750 µg en 100 mL", null, "µg", null]).tot, 300, "mezcla de una perfusión");
+});
+t("0.22: la calculadora avisa y marca la presentación de la USVA; sin contradicciones con las hojas", () => {
+  yes(/\$\("#bRes"\)\.innerHTML = s \+ usvaWarn\(f, p, tot\)/.test(engine) && /usvaWarn\(f, \[p\.l, null, p\.u, null\], amt, true\)/.test(engine), "falta el aviso");
+  yes(/usvaPres\(f\.id, p\[0\]\) \? " · USVA"/.test(engine), "falta la marca en el selector");
+  const all = [read("data_ficha_txt.js"), read("data_chapters.js"), read("data_drugs.js")].join("\n");
+  ["no gluconato", "que la USVA lleve sulpirida", "que la USVA lleve propranolol"].forEach(s => yes(!all.includes(s), "sigue: «" + s + "»"));
+});
 t("index.html y sw.js están construidos con la versión actual", () => {
   const html = fs.readFileSync(path.join(R, "index.html"), "utf8"), sw = fs.readFileSync(path.join(R, "sw.js"), "utf8");
   const ver = crypto.createHash("sha1").update(html).digest("hex").slice(0, 10);
