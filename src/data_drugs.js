@@ -66,9 +66,9 @@ const DRUGS = [
  {c:"antid", n:"Glucosa 50 %", p:"", L:[fx("40 mL (20 g). Antes tiamina 100 mg si enólico.")]},
  {c:"antid", n:"Glucagón", p:"1 mg", L:[fx('Hipoglucemia sin vía: 1 mg IM <span class="mx">(TMU 6.5 y ficha técnica de GlucaGen)</span>.'), {t:"kg", pre:"BB/BCC, IV:", d:[0.1], u:"mg", amp:1, aw:"viales"}]},
  {c:"antid", n:"Bicarbonato 1 M", p:"1 mEq/mL", L:[{t:"kg", d:[1,2], u:"mEq", conc:1, post:"(tricíclicos)"}, fx("HiperK: 50 mEq. Por VVP solo en PCR.")]},
- {c:"antid", n:"Calcio", p:"cloruro 10 %", L:[fx("Cloruro 10 %: 10 mL, solo vía central salvo PCR."), fx('<span class="mx hit">El SUC lleva cloruro cálcico, no gluconato. ERC 2025: 10 mL IV en la hiperpotasemia con cambios en el ECG; por VVP, vena gruesa, en 5-10 min (TMU, tabla 10.1-2; ERC, tabla 2; HUGCDN: más de 10 min si va diluido).</span>'), fx('<span class="w">Gluconato 10 % (no lo lleva el SUC): 10-20 mL en 5 min.</span>')]},
+ {c:"antid", n:"Calcio", p:"cloruro 10 %", L:[fx("Cloruro 10 %: 10 mL, solo vía central salvo PCR."), fx('<span class="mx hit">La USVA lleva una ampolla de cloruro y otra de gluconato (ampulario). ERC 2025: 10 mL IV en la hiperpotasemia con cambios en el ECG; por VVP, vena gruesa, en 5-10 min (TMU, tabla 10.1-2; ERC, tabla 2; HUGCDN: más de 10 min si va diluido).</span>'), fx('<span class="w">Gluconato 10 % (1 ampolla en la USVA): 10-20 mL en 5 min.</span>')]},
  {c:"antid", n:"Insulina rápida", p:"100 UI/mL"+T, L:[fx("HiperK: 10 UI IV + 50 mL de glucosa 50 % (25 g)."), {t:"kg", pre:"HiperK con riesgo de hipoglucemia:", d:[0.1], u:"UI", cap:10, post:"+ 100 mL de glucosa 50 % (50 g)"}, {t:"kg", pre:"CAD o EHH, bolo (solo con K ≥ 3,5):", d:[0.15], u:"UI", post:"y después perfusión de 50 UI en 500 mL de SSF a 60 mL/h (6 UI/h)"}, fx('<span class="mx hit">Lo lleva el SUC.</span>')]},
- {c:"antid", n:"Cloruro potásico", p:"1 M (1 mEq/mL)", L:[fx("HipoK grave: 20 mEq = 20 mL en 500 mL de SSF, en 1-2 h (10-20 mEq/h). Nunca en bolo fuera de la PCR."), fx("PCR hipopotasémica (ERC): 20 mmol = 20 mL en 2-3 min; luego 10 mmol = 10 mL en 2 min."), fx('<span class="mx hit">Lo lleva el SUC (ampolla 1 M, pendiente de confirmar en la unidad).</span>')]},
+ {c:"antid", n:"Cloruro potásico", p:"1 M (1 mEq/mL)", L:[fx("HipoK grave: 20 mEq = 20 mL en 500 mL de SSF, en 1-2 h (10-20 mEq/h). Nunca en bolo fuera de la PCR."), fx("PCR hipopotasémica (ERC): 20 mmol = 20 mL en 2-3 min; luego 10 mmol = 10 mL en 2 min."), fx('<span class="mx hit">Lo lleva la USVA (1 ampolla; 1 M, pendiente de confirmar).</span>')]},
  {c:"antid", n:"Atropina (organofosforados)", p:"1 mg/mL", L:[fx("2 mg, luego 1 mg c/5 min."), fx('<span class="w">El SUC no lleva pralidoxima.</span>')]},
  {c:"antid", n:"Hidroxocobalamina", p:"Cyanokit 5 g", L:[fx("5 g en 10-15 min (2,5 g si &lt; 35 kg). En la PCR, 10 g."), fx('<span class="mx hit">Lo lleva el SUC, igual que la N-acetilcisteína y el carbón activado.</span>')]},
 
@@ -79,7 +79,7 @@ const DRUGS = [
  {c:"agit", n:"Sedación CVE", p:"", L:[{t:"kg", pre:"Propofol", d:[0.5,1], u:"mg", conc:10}, {t:"kg", pre:"Etomidato", d:[0.1,0.2], u:"mg", conc:2}]}
 ];
 const DISCREP = [
-  "Adenosina: ERC 2025 sube a 18 mg la 3.ª dosis; libro y protocolo RCP repiten 12 mg.",
+  "Adenosina: ERC 2025 sube a 18 mg la 3.ª dosis; libro y protocolo RCP repiten 12 mg. La USVA lleva 30 mg (5 ampollas): con 6 + 12 + 18 no llega.",
   "TNK: 80 kg cae justo en el corte. Ficha técnica y protocolo SCA: 45 mg. El libro da 40 mg para 71-80 kg.",
   "Noradrenalina: la Braun actual se expresa en base (0,5 mg/mL). Si hay otra presentación, revisa la caja antes de diluir.",
   "Ácido tranexámico: el CPC del SUC (2024; memorándum de actualización del Código Politrauma, pp. 7-8) pauta 2 g; tu hoja, IGESAN y TMU, 1 g en 10 min + 1 g en 8 h. Prevalece el SUC.",

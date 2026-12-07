@@ -120,6 +120,33 @@ async def main():
         res = await pg.evaluate("document.querySelector('.pRes2').innerText")
         prueba("al revés: noradrenalina 7,8 mL/h con 65 kg → 0,1 µg/kg/min", "0,1 µg/kg/min" in res, res)
 
+        # ---------- dotación de la USVA ----------
+        await ir("i-far-adenosina")
+        cab = await pg.evaluate("(document.querySelector('.usva') || {}).innerText || ''")
+        prueba("dotación: la ficha dice dónde está y cuánto hay", "Ampulario" in cab and "× 5" in cab, cab)
+        await pg.click("#dTabs button[data-t='calc']")
+        await pg.select_option("#bU", "abs")
+        await pg.fill("#bDose", "18")
+        await pg.wait_for_timeout(100)
+        prueba("dotación: 18 mg de adenosina no avisa", not await pg.evaluate("!!document.querySelector('#bRes .dw')"))
+        await pg.fill("#bDose", "36")
+        await pg.wait_for_timeout(100)
+        aviso = await pg.evaluate("(document.querySelector('#bRes .dw') || {}).innerText || ''")
+        prueba("dotación: 36 mg de adenosina avisa de que la USVA lleva 30 mg", "30 mg" in aviso, aviso)
+        await ir("i-far-noradrenalina")
+        prueba("dotación: lo que no está en la lista lo dice sin afirmar que no lo lleva",
+               "No está en el ampulario ni en la mochila circulatoria" in await pg.evaluate("document.querySelector('.usva.no').innerText"))
+        await ir("i-eq-dotacion")
+        prueba("dotación: el capítulo enlaza las fichas", await pg.evaluate("document.querySelectorAll('#main table.dot-t a[href^=\\'#i-far-\\']').length") >= 30)
+        await pg.fill("#q", "manidon")
+        await pg.wait_for_timeout(200)
+        prueba("dotación: buscar un nombre comercial lleva a la dotación", "Fármacos de la USVA" in await pg.evaluate("document.querySelector('#main').innerText"))
+        await pg.fill("#q", "valium")
+        await pg.wait_for_timeout(200)
+        prueba("dotación: «valium» encuentra la ficha de diazepam", "Diazepam" in await pg.evaluate("document.querySelector('#main').innerText"))
+        await pg.fill("#q", "")
+        await pg.wait_for_timeout(100)
+
         # ---------- PCR en curso ----------
         await pg.evaluate("localStorage.removeItem('chs_pcr')")
         await ir("pcr")

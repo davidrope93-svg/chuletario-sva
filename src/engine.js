@@ -1,5 +1,5 @@
 /* ================= MOTOR DE LA APP ================= */
-const VERSION = "0.20, 30/11/2026";
+const VERSION = "0.21, 07/12/2026";
 const COPY = "© 2026 David Rodríguez Pérez. Todos los derechos reservados."; // 0.20: al pie del inicio y en Ajustes → Acerca de
 const $ = s => document.querySelector(s);
 const store = {
@@ -23,7 +23,7 @@ const SECNAME = Object.fromEntries(SECTIONS.map(s => [s.id, s.n]));
 const numBox = (t, cls) => '<span class="num k' + t + (cls ? " " + cls : "") + '">' + t + "</span>";
 
 /* ---------- ítems ---------- */
-const FIXED_IDS = {"calculadoras|Perfusiones":"calc-perf", "calculadoras|Oxígeno: consumo y autonomía":"calc-o2", "calculadoras|Peso corporal ideal y Vt":"calc-pci"};
+const FIXED_IDS = {"calculadoras|Perfusiones":"calc-perf", "calculadoras|Oxígeno: consumo y autonomía":"calc-o2", "calculadoras|Peso corporal ideal y Vt":"calc-pci", "equipos|Fármacos de la USVA":"eq-dotacion"};
 const ITEMS = [], BYID = {};
 function addItem(it){
   if (BYID[it.id]){ if (!BYID[it.id].groups.includes(it.g)) BYID[it.id].groups.push(it.g); return; }
@@ -51,6 +51,9 @@ FICHAS.forEach(f => {
       f.pres = np;
     }
   }
+  /* lo que lleva la USVA: sus nombres comerciales también encuentran la ficha */
+  const dn = dotItems(DOTACION, f.id).map(e => e.n + " " + (e.gen || "")).join(" ");
+  if (dn) f.alias = (f.alias || "") + " " + dn;
   f.lines = [];
   f.usos.forEach(([c, n, pre]) => {
     const d = DRUGS.find(x => x.c === c && dname(x) === n); if (!d) return;
@@ -124,7 +127,7 @@ function viewHome(){
   h += "<h2>Por tipo de paciente</h2><div class=\"tgrid\">" + TYPES.map(t => '<a class="ttile" href="#t-' + t.n + '">' + numBox(t.n) + "<span>" + t.name + "</span></a>").join("") + "</div>";
   const rec = RECENT.map(id => BYID[id]).filter(Boolean).slice(0, 6);
   if (rec.length) h += "<h2>Recientes</h2>" + listHTML(rec, i => SECNAME[i.s], true);
-  h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a><a href="#revisar">Revisión</a></div><div class="tiles">';
+  h += '<h2>Herramientas</h2><div class="quick"><a href="#indice">Índice A-Z</a><a href="#favoritos">Favoritos</a><a href="#notas">Mis notas</a><a href="#revisar">Revisión</a><a href="#i-eq-dotacion">Dotación</a></div><div class="tiles">';
   const cnt = s => { const its = ITEMS.filter(i => i.s === s); return its.filter(i => i.ok).length + "/" + its.length; };
   h += SECTIONS.filter(s => s.id !== "patologias").map(s => '<a class="tile" href="#' + (s.link || "s-" + s.id) + '"><div><b>' + s.n + "</b><span>" + s.d + "</span></div>" + (s.link ? "" : "<em>" + cnt(s.id) + "</em>") + "</a>").join("");
   h += '</div><div class="foot">Chuletario SVA v' + VERSION + "<br>" + COPY + "</div>";
@@ -167,7 +170,7 @@ function viewDrugs(){
   setHead("Fármacos", true);
   const chips = [["all", "Todos"]].concat(CATS);
   let html = '<div class="chips" id="catChips">' + chips.map(([id, n]) => '<button class="chip' + (id === CUR_CAT ? " on" : "") + '" data-c="' + id + '">' + n + "</button>").join("") + "</div>";
-  if (CUR_CAT === "all") html += '<div class="small" style="margin:0 2px 6px">Tu hoja por situación clínica. Toca un fármaco para abrir su ficha y su calculadora. <a href="#s-farmacos" id="azBtn">Ver de la A a la Z</a></div>';
+  if (CUR_CAT === "all") html += '<div class="small" style="margin:0 2px 6px">Tu hoja por situación clínica. Toca un fármaco para abrir su ficha y su calculadora. <a href="#s-farmacos" id="azBtn">Ver de la A a la Z</a> · <a href="#i-eq-dotacion">Dotación de la USVA</a></div>';
   if (KG < 40) html += '<div class="banner"><b>Hoja de adulto.</b> Con ' + num(KG) + " kg las dosis por kilo pueden no aplicar: usa dosificación pediátrica.</div>";
   CATS.forEach(([cid, cn]) => {
     if (CUR_CAT !== "all" && CUR_CAT !== cid) return;
@@ -192,11 +195,27 @@ function sheetCard(d){
     (it && FAVS.includes(it.id) ? ' <span class="ico-f">★</span>' : "") + (it && NOTES[it.id] ? ' <span class="ico-n">✎</span>' : "") + '<span class="go">›</span></a>' +
     d.L.map(l => '<div class="ln">' + lineHTML(l) + "</div>").join("") + "</div>";
 }
+/* ---------- dotación de la USVA en la ficha y en la calculadora ---------- */
+const dotHas = (f, p) => dotItems(DOTACION, f.id).some(e => dotMatch(e, p));
+function dotHead(f){
+  const es = dotItems(DOTACION, f.id);
+  if (!es.length) return '<div class="usva no">No está en el ampulario ni en la mochila circulatoria de la USVA. <a href="#i-eq-dotacion">Dotación</a></div>';
+  const by = {};
+  es.forEach(e => { const k = e.box + " · " + e.sitio.toLowerCase(); (by[k] = by[k] || []).push(e); });
+  return '<div class="usva"><b>En la USVA</b>: ' + Object.keys(by).map(k => '<span class="ub">' + k + "</span>: " + by[k].map(dotName).join(", ")).join("; ") + '. <a href="#i-eq-dotacion">Dotación</a></div>';
+}
+/* Aviso si la dosis (o la mezcla) pasa de lo que hay en la lista de la USVA. */
+function dotWarn(f, label, du, need, mezcla){
+  const s = dotStock(DOTACION, f.id, label, du);
+  if (!s || s.tot == null || !(need > s.tot + 1e-9)) return "";
+  const det = s.es.map(e => e.u + " × " + num(e.q) + " " + du).join(" + "), where = [...new Set(s.es.map(e => e.box.toLowerCase()))].join(" y ");
+  return '<div class="dw">' + (mezcla ? "La mezcla lleva más de lo que hay en la USVA: " : "Pasa de lo que lleva la USVA: ") + out(s.tot) + " " + du + " (" + det + ", " + where + ").</div>";
+}
 let DRUG_TAB = "dosis";
 function drugBody(it, body){
   const f = it.f;
-  let h = "";
-  if (f.pres && f.pres.length) h += '<div class="pres-l">' + f.pres.map(p => '<span class="pchip">' + p[0] + "</span>").join("") + "</div>";
+  let h = dotHead(f);
+  if (f.pres && f.pres.length) h += '<div class="pres-l">' + f.pres.map(p => dotHas(f, p) ? '<span class="pchip u">' + p[0] + ' <b class="ut">USVA</b></span>' : '<span class="pchip">' + p[0] + "</span>").join("") + "</div>";
   const hasCalc = (f.pres || []).some(p => p[1]) || f.perf || f.carga;
   const tabs = [["dosis","Dosis"]].concat(hasCalc ? [["calc","Calcular"]] : []).concat([["ficha","Ficha"]]);
   if (!tabs.some(t => t[0] === DRUG_TAB)) DRUG_TAB = "dosis";
@@ -223,7 +242,7 @@ function drugCalc(f, P){
   const pres = (f.pres || []).filter(p => p[1]);
   let h = "";
   if (pres.length){
-    h += '<h2>Bolo</h2><div class="card"><label class="f">Presentación<select id="bPres">' + pres.map((p, i) => '<option value="' + i + '">' + p[0] + "</option>").join("") + '</select></label>' +
+    h += '<h2>Bolo</h2><div class="card"><label class="f">Presentación<select id="bPres">' + pres.map((p, i) => '<option value="' + i + '">' + p[0] + (dotHas(f, p) ? " · USVA" : "") + "</option>").join("") + '</select></label>' +
       '<div class="grid" style="margin-top:10px"><label class="f">Dosis<input id="bDose" type="number" inputmode="decimal" placeholder="—"></label><label class="f">Unidad<select id="bU"></select></label></div><div class="res" id="bRes"></div></div>';
   }
   (f.perf || []).forEach((p, i) => {
@@ -248,7 +267,7 @@ function drugCalc(f, P){
       const tot = perKg ? d * KG : d, ml = tot / p[1];
       let s = (perKg ? num(d) + " " + p[2] + "/kg × " + num(KG) + " kg = " : "") + '<span class="big">' + out(tot) + " " + p[2] + "</span> → <span class=\"big\">" + out(ml) + " mL</span>";
       if (p[3]){ const n = Math.ceil(tot / p[3] - 1e-9), vial = /vial/i.test(p[0]); s += "<br>Abre " + n + " " + (vial ? (n === 1 ? "vial" : "viales") : (n === 1 ? "ampolla" : "ampollas")) + " de " + num(p[3]) + " " + p[2]; }
-      $("#bRes").innerHTML = s;
+      $("#bRes").innerHTML = s + dotWarn(f, p[0], p[2], tot);
     };
     units(); $("#bPres").addEventListener("change", () => { units(); runB(); });
     ["#bDose","#bU"].forEach(s => { $(s).addEventListener("input", runB); $(s).addEventListener("change", runB); }); runB();
@@ -264,7 +283,8 @@ function drugCalc(f, P){
       const ugh = DU[p.du][1](dose, KG), mlh = ugh / conc;
       const need = ui ? out(ugh) + " UI/h" : ugh >= 1000 ? out(ugh/1000) + " mg/h" : out(ugh) + " µg/h";
       q(".pRes").innerHTML = '<span class="big">' + out(mlh) + " mL/h</span><br>Concentración " + (ui ? out(conc) + " UI/mL" : conc >= 1000 ? out(conc/1000) + " mg/mL" : out(conc) + " µg/mL") + " · necesita " + need +
-        "<br>Goteo sin bomba ≈ " + out(mlh/3) + " gotas/min" + (mlh > 0 ? " · la mezcla dura " + Math.floor(vol/mlh) + " h " + String(Math.round((vol/mlh % 1)*60)).padStart(2, "0") + " min" : "");
+        "<br>Goteo sin bomba ≈ " + out(mlh/3) + " gotas/min" + (mlh > 0 ? " · la mezcla dura " + Math.floor(vol/mlh) + " h " + String(Math.round((vol/mlh % 1)*60)).padStart(2, "0") + " min" : "") +
+        dotWarn(f, p.l, p.u, amt, true);
     };
     const runR = () => {
       const amt = pv(q(".pAmt")), vol = pv(q(".pVol")), rate = pv(q(".pRate")), conc = mixConc(amt, p.u, vol);

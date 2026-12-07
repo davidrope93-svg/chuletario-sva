@@ -23,22 +23,23 @@ python3 tests/navegador.py   # necesita: pip install playwright && python -m pla
 
 - `tests/run.js` (Node, sin navegador): datos, enlaces, cálculos y lógica de `src/logic.js`.
 - `tests/navegador.py` (Chromium a tamaño de móvil):
-  - Abre todas las pantallas y los 283 ítems sin errores ni desbordes.
+  - Abre todas las pantallas y los 284 ítems sin errores ni desbordes.
   - Comprueba el buscador, el modo sin conexión y el aviso de versión nueva.
-  - Recorre los flujos de nuevo paciente, cálculo al revés, PCR en curso con H y T e ISBAR, revisión y sección SUC privada.
+  - Recorre los flujos de nuevo paciente, cálculo al revés, dotación de la USVA, PCR en curso con H y T e ISBAR, revisión y sección SUC privada.
 
 La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.js` coinciden con `src/`. GitHub Pages publica `main` (raíz).
 
 | Archivo de `src/` | Qué contiene |
 |---|---|
 | `format.js` | Formato de números: coma decimal, sin ceros finales, `*` (consolidado) y `†` (ficha técnica) |
-| `logic.js` | Lógica sin pantalla y probada: unidades de perfusión (directo y al revés), peso que caduca, estado de revisión, lectura y saneado de la sección SUC privada |
+| `logic.js` | Lógica sin pantalla y probada: unidades de perfusión (directo y al revés), peso que caduca, estado de revisión, lectura y saneado de la sección SUC privada, y existencias de la dotación de la USVA |
 | `data_drugs.js` | Hoja de fármacos de adulto (80 kg, recalculada al peso) y discrepancias |
 | `drug_render.js` | Líneas de dosis por peso, perfusiones y bandas de la tenecteplasa |
 | `data_hems.js` | Chuleta del Hamilton T1 (HEMS) |
 | `data_topics.js` | Tipos de paciente con el código de colores de las tarjetas, secciones e índice de temas |
 | `data_fichas.js` | Una ficha por principio activo: presentaciones, perfusiones, cargas, sinónimos y alias del buscador |
 | `data_ficha_txt.js` | Pestaña «Ficha» de los 46 fármacos (indicaciones, contraindicaciones, observaciones, compatibilidad en Y, sueros, embarazo y fuentes) y sus presentaciones. La presentación por defecto sigue siendo la de la hoja |
+| `data_dotacion.js` | Dotación de fármacos de la USVA: ampulario y mochila circulatoria, con unidades y la presentación que casa con cada ficha (lista del 07/12/2026) |
 | `data_calcs.js` | Calculadoras y escalas |
 | `data_chapters.js` | Capítulos con los bloques Valorar / Tratar / Monitorizar / Notas y sus fuentes |
 | `engine.js` | Motor: navegación, vistas, buscador, calculadoras de fármacos, modo PCR, ISBAR, copia de seguridad y service worker |
@@ -58,9 +59,17 @@ La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.j
     - El `html` se sanea: se quitan los scripts, los `on…=` y los enlaces `javascript:`.
 - **Peso:** si lleva más de 3 h sin cambiarse, el botón se pone en ámbar con «¿80 kg?». «Nuevo paciente» pide el peso y vacía la ISBAR y el registro de la PCR anterior (si la PCR sigue en curso, no se toca).
 - **Revisión:** cada capítulo y calculadora se puede marcar como «Revisado por mí» (`chs_rev`, con fecha). Si el capítulo se actualiza después (`upd` posterior a esa fecha), vuelve a salir en «Revisión».
+- **Dotación de la USVA:** `data_dotacion.js` es la lista del ampulario y de la mochila circulatoria, no toda la dotación. Lo que no está en ella se describe como «no está en el ampulario ni en la mochila circulatoria», nunca como «no lo lleva». Cada ficha muestra arriba lo que hay y dónde, marca «USVA» en la presentación que se lleva y la calculadora avisa si una dosis o una mezcla pasan de lo que hay. Si cambia la lista, se edita ese archivo.
 - **Actualizaciones:** la app busca versión nueva al abrirse, al volver a primer plano y cada 30 minutos. Cuando la encuentra, muestra el aviso «Actualizar».
 
 ## Historial
+- **0.21 (07/12/2026)**
+  - **Dotación de la USVA** (lista del ampulario y de la mochila circulatoria del 07/12/2026):
+    - Capítulo «Fármacos de la USVA» en Electromedicina, con enlaces desde el inicio, la hoja y cada ficha. Incluye lo que no llega con una sola dotación, lo que no tiene ficha y las fichas que no están en la lista.
+    - Cada ficha dice arriba qué hay y dónde (o que no está en esa lista). La presentación que se lleva sale marcada «USVA» y la calculadora avisa si la dosis o la mezcla pasan de lo que hay.
+    - Los nombres comerciales de la lista (Valium, Manidón, Brilique…) encuentran la ficha o la dotación en el buscador.
+  - **Contenido corregido con la lista:** la USVA sí lleva gluconato cálcico, tiamina, fenitoína, Combiprasal, Stesolid, clopidogrel, prasugrel, sulpirida, propranolol oral, fitomenadiona, somatostatina y pantoprazol. Las demás marcas «no consta» pasan a «no está en el ampulario ni en la mochila circulatoria».
+  - 50 pruebas de motor y 31 de navegador.
 - **0.20 (30/11/2026)**
   - **Derechos de autor:** «© 2026 David Rodríguez Pérez. Todos los derechos reservados.» al pie del inicio y en Ajustes → Acerca de, y archivo [LICENSE](LICENSE) (todos los derechos reservados; la tipografía Atkinson Hyperlegible, © 2020 Braille Institute of America, sigue con su SIL Open Font License 1.1, igual que cualquier otro recurso de terceros con la suya).
   - 44 pruebas de motor y 24 de navegador.

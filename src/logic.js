@@ -167,3 +167,29 @@ function pcrSummary(P, now, hm){
   if (des.length) a.push("Descartadas: " + des.join(", ") + ".");
   return {s: s.join(" "), a: a.join(" ")};
 }
+
+/* ---------- dotación de la USVA (src/data_dotacion.js) ---------- */
+/* Filas de la dotación que corresponden a una ficha, con su contenedor y su sitio. */
+function dotItems(dot, fid){
+  const r = [];
+  (dot || []).forEach(b => b.it.forEach(e => { if (e.f && e.f === fid) r.push(Object.assign({box:b.box, sitio:b.sitio}, e)); }));
+  return r;
+}
+/* ¿Esa fila es esta presentación de la ficha? Con cantidad, tiene que coincidir la ampolla; sin ella, basta el texto m. */
+function dotMatch(e, p){
+  if (!p || (e.m && !new RegExp(e.m, "i").test(p[0]))) return false;
+  if (e.q != null) return p[3] != null && e.du === p[2] && Math.abs(p[3] - e.q) < 1e-9;
+  return !!e.m;
+}
+/* Cuánto lleva la USVA del fármaco de esa presentación (label: su nombre, o el de la perfusión), en la unidad du.
+   null: no está en la lista; {tot:null}: está, pero la lista no dice cuánto. */
+function dotStock(dot, fid, label, du){
+  const es = dotItems(dot, fid).filter(e => !e.nc && e.du === du && (!e.m || new RegExp(e.m, "i").test(label || "")));
+  if (!es.length) return null;
+  if (es.some(e => e.q == null || e.u == null)) return {es, tot:null, du};
+  return {es, tot:es.reduce((s, e) => s + e.u * e.q, 0), du};
+}
+/* Texto de una fila: «Valium 10 mg (diazepam) × 1». */
+function dotName(e){
+  return escT(e.n) + (e.gen ? " (" + escT(e.gen) + ")" : "") + (e.u != null ? " × " + e.u : "") + (e.x ? ' <span class="mx">' + escT(e.x) + "</span>" : "");
+}

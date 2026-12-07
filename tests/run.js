@@ -13,7 +13,7 @@ function eq(a, b, msg){ if (a !== b) throw new Error((msg || "") + " → esperad
 function yes(c, msg){ if (!c) throw new Error(msg || "falso"); }
 
 /* ---------- carga de datos (mismo orden que build.py, sin el motor) ---------- */
-const DATA = ["format.js", "logic.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_ficha_txt.js", "data_calcs.js", "data_chapters.js"];
+const DATA = ["format.js", "logic.js", "data_drugs.js", "drug_render.js", "data_hems.js", "data_topics.js", "data_fichas.js", "data_ficha_txt.js", "data_dotacion.js", "data_calcs.js", "data_chapters.js"];
 const engine = read("engine.js");
 const pick = re => { const m = engine.match(re); if (!m) throw new Error("no encuentro en engine.js: " + re); return m[0]; };
 const helpers = [
@@ -26,7 +26,7 @@ vm.createContext(ctx);
 vm.runInContext("var KG = 80;\n" + DATA.map(read).join("\n") + "\n" + helpers + `
 ;this.X = {SECTIONS, TOPICS, TYPES, CODES, CHAPTERS, CALCS, DRUGS, FICHAS, HEMS, SYN, ALIAS, DU, FIXED_IDS,
   DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, FICHA_TXT, FICHA_FIELDS, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
-  mixConc, fmtDose, kgStale, HT, HT_NEXT, RITMOS, pcrNew, pcrJoin, pcrNext, pcrSummary, amioMg, KG_STALE_H, reviewState, parseES, isoDay, esDay, sanitizeHTML, textToHTML, parsePrivate, privToSection, PRIV_TEMPLATE};`, ctx, {filename: "datos"});
+  mixConc, fmtDose, kgStale, HT, HT_NEXT, RITMOS, pcrNew, pcrJoin, pcrNext, pcrSummary, amioMg, KG_STALE_H, reviewState, parseES, isoDay, esDay, sanitizeHTML, textToHTML, parsePrivate, privToSection, PRIV_TEMPLATE, DOTACION, DOT_SRC, dotItems, dotMatch, dotStock, dotName};`, ctx, {filename: "datos"});
 const X = ctx.X;
 
 /* ---------- ítems, igual que el motor ---------- */
@@ -306,6 +306,61 @@ t("resumen para la ISBAR", () => {
 });
 
 /* ---------- construcción ---------- */
+/* ---------- dotación de la USVA (0.21) ---------- */
+const presOf = id => { const f = X.FICHAS.find(x => x.id === id), x = X.FICHA_TXT[id]; return (x && x.pres && x.pres.length ? x.pres : f.pres) || []; };
+t("dotación: cada fila apunta a una ficha que existe y tiene cantidad o unidades coherentes", () => {
+  const ids = new Set(X.FICHAS.map(f => f.id)), bad = [];
+  X.DOTACION.forEach(b => { yes(b.box && b.sitio && b.it.length, "contenedor vacío"); b.it.forEach(e => {
+    if (e.f && !ids.has(e.f)) bad.push(e.n + " → " + e.f);
+    if (e.q != null && !e.du) bad.push(e.n + ": cantidad sin unidad");
+    if (e.u != null && !(Number.isInteger(e.u) && e.u > 0)) bad.push(e.n + ": unidades " + e.u);
+    if (e.m) new RegExp(e.m, "i");
+  }); });
+  eq(bad.join("; "), "");
+});
+t("dotación: las ampollas inyectables con cantidad casan con una presentación de su ficha", () => {
+  const bad = [];
+  X.DOTACION.forEach(b => b.it.forEach(e => {
+    if (!e.f || e.nc || e.q == null || /monodosis/.test(e.x || "")) return;
+    /* con m basta con que exista ese fármaco en la ficha (p. ej. ipratropio de 250 µg, que la ficha no recoge) */
+    const ok = e.m ? presOf(e.f).some(p => new RegExp(e.m, "i").test(p[0])) : presOf(e.f).some(p => X.dotMatch(e, p));
+    if (!ok) bad.push(e.n + " (" + e.f + ")");
+  }));
+  eq(bad.join(", "), "");
+});
+t("dotación: totales para el aviso de la calculadora", () => {
+  const S = (id, i) => { const p = presOf(id)[i]; return X.dotStock(X.DOTACION, id, p[0], p[2]); };
+  eq(S("adenosina", 0).tot, 30); eq(S("midazolam", 0).tot, 45); eq(S("diazepam", 0).tot, 10, "el Stesolid y el oral no cuentan");
+  eq(S("heparina", 0).tot, 30000); eq(S("levetiracetam", 0).tot, 2000); eq(S("fentanilo", 0).tot, 300);
+  eq(S("magnesio", 0).tot, 1500); eq(S("bicarbonato", 0).tot, 40); eq(S("tranexamico", 0).tot, 2000);
+  const nm = presOf("no-opioides"); eq(X.dotStock(X.DOTACION, "no-opioides", nm.find(p => /Metamizol/.test(p[0]))[0], "mg").tot, 2000);
+  eq(X.dotStock(X.DOTACION, "no-opioides", nm.find(p => /Paracetamol/.test(p[0]))[0], "mg"), null, "el paracetamol IV no está");
+  eq(S("lidocaina", 0).tot, null, "lidocaína: está, pero sin cantidad"); eq(S("lidocaina", 1), null, "la de 5 % no está");
+  eq(X.dotStock(X.DOTACION, "noradrenalina", "x", "mg"), null);
+  eq(X.dotStock(X.DOTACION, "fentanilo", "750 µg en 100 mL", "µg").tot, 300, "también para la mezcla de una perfusión");
+});
+t("dotación: marca la presentación que lleva la USVA y no las demás", () => {
+  const has = (id, re) => X.dotItems(X.DOTACION, id).some(e => X.dotMatch(e, presOf(id).find(p => re.test(p[0]))));
+  yes(has("morfina", /1 %/) && !has("morfina", /2 %/), "morfina");
+  yes(has("midazolam", /15 mg/) && !has("midazolam", /1 mg\/mL/), "midazolam");
+  yes(has("lidocaina", /^2 %/) && !has("lidocaina", /^5 %/), "lidocaína");
+  yes(has("furosemida", /20 mg/) && !has("furosemida", /250/), "furosemida");
+  yes(has("p2y12", /Ticagrelor/) && has("p2y12", /Clopidogrel/), "P2Y12");
+  yes(/Valium 10 mg \(diazepam\) × 1/.test(X.dotName(X.dotItems(X.DOTACION, "diazepam")[0])), "nombre de la fila");
+});
+t("dotación: el contenido ya no contradice la lista (calcio, tiamina, fenitoína, Combiprasal, Stesolid, P2Y12)", () => {
+  const all = [read("data_ficha_txt.js"), read("data_chapters.js"), read("data_drugs.js")].join("\n");
+  ["no gluconato", "no lo lleva la USVA): 10 mL", "Gluconato 10 % (no lo lleva", "que la USVA lleve tiamina", "que la USVA lleve fenitoína",
+   "que la USVA las lleve", "Microenema rectal de 5 mg (protocolo de RCP). No consta", "que la USVA lleve prasugrel ni clopidogrel", "No consta en tus notas que la USVA"]
+    .forEach(s => yes(!all.includes(s), "sigue: «" + s + "»"));
+});
+t("dotación: su capítulo se pinta, enlaza fichas que existen y la portada y la hoja lo enlazan", () => {
+  const ch = X.CHAPTERS["equipos|Fármacos de la USVA"]; yes(ch, "falta el capítulo");
+  const h = chapterHTML(ch); checkLinks(h, "dotación");
+  yes(/Manidón/.test(h) && /Brilique/.test(h) && /noradrenalina/i.test(h), "faltan filas o la lista de lo que no está");
+  yes(IDS.has("eq-dotacion"), "id fijo eq-dotacion");
+  yes((engine.match(/href="#i-eq-dotacion"/g) || []).length >= 3, "enlaces desde la portada, la hoja y la ficha");
+});
 t("index.html y sw.js están construidos con la versión actual", () => {
   const html = fs.readFileSync(path.join(R, "index.html"), "utf8"), sw = fs.readFileSync(path.join(R, "sw.js"), "utf8");
   const ver = crypto.createHash("sha1").update(html).digest("hex").slice(0, 10);

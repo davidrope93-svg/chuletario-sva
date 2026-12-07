@@ -26,7 +26,7 @@ const SECTIONS = [
   {id:"pediatria", n:"Urgencias pediátricas", d:"Situaciones clínicas en el niño"},
   {id:"neonatos", n:"Transporte de neonatos", d:"Estabilización y traslado del recién nacido"},
   {id:"pruebas", n:"Pruebas diagnósticas", d:"ECG, capnografía, gasometría, ecografía"},
-  {id:"equipos", n:"Electromedicina", d:"Equipos de la USVA y del helicóptero"},
+  {id:"equipos", n:"Electromedicina", d:"Equipos de la USVA y del helicóptero, y la dotación de fármacos"},
   {id:"tecnicas", n:"Técnicas", d:"Procedimientos paso a paso"},
   {id:"suc", n:"SUC", d:"Notas del servicio y protocolos internos"}
 ];
@@ -89,7 +89,8 @@ const TOPICS = {
  equipos: [
   ["Ventiladores", 3, ["Hamilton T1 (HEMS)", "Monnal T60", "Medumat Standard²"]],
   ["Monitorización y terapia eléctrica", 2, ["Monitor-desfibrilador ZOLL", "Desfibrilación, cardioversión y marcapasos"]],
-  ["Otros", 0, ["Ecógrafo de la unidad"]]
+  ["Otros", 0, ["Ecógrafo de la unidad"]],
+  ["Dotación", 0, ["Fármacos de la USVA"]]
  ],
  tecnicas: [
   ["Vía aérea", 11, ["Intubación orotraqueal", "Dispositivos supraglóticos", "Fiador y bougie", "Cricotiroidotomía"]],
