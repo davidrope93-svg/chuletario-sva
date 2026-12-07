@@ -4,7 +4,7 @@
                    f: id de la ficha del chuletario (o ""), p: texto de la presentación de la ficha que corresponde (o "")}.
    Lo que no aparece aquí va en el ampulario general de la unidad, salvo lo que está en USVA_NO. */
 const USVA_FECHA = "07/12/2026";
-const USVA_FUENTE = "Hojas de dotación de la mochila de la USVA (fotos del " + USVA_FECHA + ")";
+const USVA_FUENTE = "Hojas de dotación de la mochila de la USVA 90 de Tenerife (fotos del " + USVA_FECHA + ")";
 const USVA = [
  {u:"Kit adrenalina", n:"Adrenalina", g:"Adrenalina 1 mg/1 mL", c:20, f:"adrenalina", p:"1 mg/1 mL"},
 

@@ -62,6 +62,13 @@ La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.j
 - **Actualizaciones:** la app busca versión nueva al abrirse, al volver a primer plano y cada 30 minutos. Cuando la encuentra, muestra el aviso «Actualizar».
 
 ## Historial
+- **0.24 (07/12/2026)**
+  - **La dotación pasa a segundo plano.** El chuletario es para consultar cómo se trata cada cosa, lo lleve la ambulancia o no.
+    - Lo que lleva la USVA va en gris al final de la pestaña Dosis, no arriba de la ficha.
+    - La lista A-Z ya no marca lo que no se lleva.
+    - El aviso de la calculadora y la marca «· USVA» pasan a gris.
+  - **Las hojas son de la USVA 90 (Tenerife); la 93 lleva otra.** La página se llama «Dotación de la USVA 90», el enlace del inicio «Dotación 90» y los textos dicen «dotación de la 90».
+  - 52 pruebas de motor y 32 de navegador.
 - **0.23 (07/12/2026)**
   - **Ampulario general:** las hojas de la 0.21 son la mochila; todo lo demás va en el ampulario general de la unidad, salvo la ketamina (se coge del hospital) y la tenecteplasa (no se lleva). Cada ficha lo dice así (`usvaEstado` y `USVA_NO` en `src/data_usva.js`), y la página «Dotación USVA» separa mochila, ampulario general y lo que no se lleva.
   - KCl 1 M y ClNa al 20 %. Codican y TEP dicen que la USVA no lleva tenecteplasa. Rocuronio, noradrenalina, glucagón y valproico, en el ampulario general.

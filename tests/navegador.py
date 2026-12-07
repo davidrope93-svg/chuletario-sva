@@ -173,8 +173,11 @@ async def main():
         a_val = await pg.evaluate("document.querySelector('[data-k=a]').value")
         prueba("pasar a la ISBAR rellena la evaluación", "Hipovolemia" in a_val and "ETCO2: 22" in a_val, a_val)
 
-        # ---------- dotación USVA (0.21) ----------
+        # ---------- dotación USVA 90 (0.21; secundaria desde la 0.24) ----------
         await ir("i-far-amiodarona")
+        await pg.click("#dTabs button[data-t='dosis']")
+        prueba("0.24: la dotación va al final de Dosis, después de las dosis y la fuente",
+               await pg.evaluate("(() => { const u = document.querySelector('#dPane .usva'), s = document.querySelector('#dPane .src'); return !!(u && s && (s.compareDocumentPosition(u) & 4)); })()"))
         prueba("la ficha dice que la USVA la lleva", await pg.evaluate("!!document.querySelector('.usva.si') && document.querySelector('.pchip.usv') !== null"))
         await ir("i-far-ketamina")
         prueba("la ficha dice que no está en la dotación", await pg.evaluate("!!document.querySelector('.usva.no')"))
@@ -182,7 +185,7 @@ async def main():
         prueba("la noradrenalina va en el ampulario general", "ampulario general" in await pg.evaluate("document.querySelector('.usva.si').innerText"))
         await ir("usva")
         txt = await pg.evaluate("document.querySelector('#main').innerText")
-        prueba("página de la dotación", "Ampulario · hoja 4" in txt and "En el ampulario general" in txt and "No los lleva la USVA" in txt and not await desborda(), txt[:120])
+        prueba("página de la dotación", "USVA 90" in txt and "Ampulario · hoja 4" in txt and "En el ampulario general" in txt and "No los lleva la USVA" in txt and not await desborda(), txt[:120])
 
         # ---------- revisión ----------
         await ir("i-pat-codigo-ictus")
