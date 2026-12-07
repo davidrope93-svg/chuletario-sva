@@ -178,9 +178,11 @@ async def main():
         prueba("la ficha dice que la USVA la lleva", await pg.evaluate("!!document.querySelector('.usva.si') && document.querySelector('.pchip.usv') !== null"))
         await ir("i-far-ketamina")
         prueba("la ficha dice que no está en la dotación", await pg.evaluate("!!document.querySelector('.usva.no')"))
+        await ir("i-far-noradrenalina")
+        prueba("la noradrenalina va en el ampulario general", "ampulario general" in await pg.evaluate("document.querySelector('.usva.si').innerText"))
         await ir("usva")
         txt = await pg.evaluate("document.querySelector('#main').innerText")
-        prueba("página de la dotación", "Ampulario · hoja 4" in txt and "Fichas que no están" in txt and not await desborda(), txt[:120])
+        prueba("página de la dotación", "Ampulario · hoja 4" in txt and "En el ampulario general" in txt and "No los lleva la USVA" in txt and not await desborda(), txt[:120])
 
         # ---------- revisión ----------
         await ir("i-pat-codigo-ictus")

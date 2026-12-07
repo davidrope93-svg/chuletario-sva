@@ -39,7 +39,7 @@ La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.j
 | `data_topics.js` | Tipos de paciente con el código de colores de las tarjetas, secciones e índice de temas |
 | `data_fichas.js` | Una ficha por principio activo: presentaciones, perfusiones, cargas, sinónimos y alias del buscador |
 | `data_ficha_txt.js` | Pestaña «Ficha» de los 46 fármacos (indicaciones, contraindicaciones, observaciones, compatibilidad en Y, sueros, embarazo y fuentes) y sus presentaciones. La presentación por defecto sigue siendo la de la hoja |
-| `data_usva.js` | Dotación de fármacos de la USVA (ampulario y mochila circulatoria), transcrita de las hojas del 07/12/2026: ubicación, nombre, número y ficha a la que corresponde. Lo que no está aquí sale como «no está en las hojas de dotación» (puede ir en la nevera u otra mochila) |
+| `data_usva.js` | Dotación de fármacos de la USVA (ampulario y mochila circulatoria), transcrita de las hojas del 07/12/2026: ubicación, nombre, número y ficha a la que corresponde. Son las hojas de la mochila; lo demás va en el ampulario general, salvo lo que está en `USVA_NO` |
 | `data_calcs.js` | Calculadoras y escalas |
 | `data_chapters.js` | Capítulos con los bloques Valorar / Tratar / Monitorizar / Notas y sus fuentes |
 | `engine.js` | Motor: navegación, vistas, buscador, calculadoras de fármacos, modo PCR, ISBAR, copia de seguridad y service worker |
@@ -62,6 +62,10 @@ La CI «Pruebas del motor» ejecuta las dos y comprueba que `index.html` y `sw.j
 - **Actualizaciones:** la app busca versión nueva al abrirse, al volver a primer plano y cada 30 minutos. Cuando la encuentra, muestra el aviso «Actualizar».
 
 ## Historial
+- **0.23 (07/12/2026)**
+  - **Ampulario general:** las hojas de la 0.21 son la mochila; todo lo demás va en el ampulario general de la unidad, salvo la ketamina (se coge del hospital) y la tenecteplasa (no se lleva). Cada ficha lo dice así (`usvaEstado` y `USVA_NO` en `src/data_usva.js`), y la página «Dotación USVA» separa mochila, ampulario general y lo que no se lleva.
+  - KCl 1 M y ClNa al 20 %. Codican y TEP dicen que la USVA no lleva tenecteplasa. Rocuronio, noradrenalina, glucagón y valproico, en el ampulario general.
+  - 52 pruebas de motor.
 - **0.22 (07/12/2026)**
   - **Aviso de existencias:** la calculadora avisa si la dosis de un bolo, o lo que lleva la mezcla de una perfusión, pasa de lo que hay en las hojas de dotación (p. ej. adenosina 36 mg con 30 mg en el ampulario, o fentanilo 750 µg en la mezcla con 300 µg). El selector de presentación marca «· USVA» la que se lleva.
   - Corregido con las hojas: la USVA sí lleva sulpirida (vértigo) y propranolol oral (crisis tirotóxica).

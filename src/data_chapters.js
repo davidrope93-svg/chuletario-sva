@@ -44,7 +44,7 @@ const TNK = kg => kg < 60 ? 30 : kg < 70 ? 35 : kg < 80 ? 40 : kg < 90 ? 45 : 50
 Object.assign(CHAPTERS, {
 
  "patologias|Codican: SCA con elevación del ST": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"Protocolo para el manejo inicial del síndrome coronario, IGESAN (Defensa, 2023), apdos. 6.1, 6.3, 6.4 y anexo 11.9 · Terapéutica médica en Urgencias (TMU), cap. 1.9 (tablas 1.9-1, 1.9-2 y 1.9-4, fig. 1.9-1) · Tus notas del SUC (Tenerife y Gran Canaria) · Tu hoja de fármacos.",
   blocks:[
    {h:"Valorar", b:`<p>Dolor torácico opresivo, de pesadez o quemazón, de más de 20 min, irradiado a brazo izquierdo, cuello, mandíbula o espalda. Cortejo vegetativo. Equivalentes: disnea, epigastralgia, náuseas, síncope.</p>
@@ -65,7 +65,7 @@ Object.assign(CHAPTERS, {
 <li><b>Dolor</b>: nitroglicerina SL 0,4 mg (1 pulsación) c/5-10 min, máx 3 dosis, si PAS &gt; 90 mmHg. <span class="w">No la des en el IAM inferior con afectación del VD, ni si ha tomado inhibidores de la PDE-5 en las últimas 24 h (tadalafilo, 36 h).</span> Si persiste, hay ICA o HTA: perfusión de 5 mg en 50 mL (100 µg/mL), 10-200 µg/min → <span class="v">6-120 mL/h</span>. Si sigue el dolor: morfina diluida a 1 mg/mL, 3-5 mg → <span class="v">3-5 mL</span> c/10-15 min, máx 15 mg.</li>
 <li>Ansiedad que no cede con la morfina: lorazepam <span class="v">1 mg SL</span> o alprazolam <span class="v">0,5 mg SL</span>.</li>
 <li><b>Reperfusión</b>. Si la ICPp se puede hacer en ≤ 120 min desde el diagnóstico, es la de elección. Sobre todo en IAM anterior extenso, Killip III-IV, contraindicación de fibrinólisis, más de 6 h de evolución o PCR recuperada con ST elevado.</li>
-<li>Si la ICPp tardaría más de 120 min, el dolor dura menos de 12 h y no hay contraindicaciones: <b>fibrinólisis</b> en los 10 min siguientes al diagnóstico.<ul>
+<li>Si la ICPp tardaría más de 120 min, el dolor dura menos de 12 h y no hay contraindicaciones: <b>fibrinólisis</b> en los 10 min siguientes al diagnóstico. <span class="w">La USVA no lleva tenecteplasa</span> (07/12/2026).<ul>
 <li><b>Tenecteplasa</b> (1 mL = 5 mg = 1.000 UI) en bolo único de 5-10 s: a ${out(KG)} kg → <span class="v">${t} mg = ${out(t/5)} mL</span>. A partir de 75 años, la mitad: <span class="v">${out(t/2)} mg = ${out(t/10)} mL</span>.</li>
 <li>Con la tenecteplasa, si tiene menos de 75 años: enoxaparina <span class="v">30 mg IV</span> y, a los 15 min, 1 mg/kg SC → <span class="v">${out(Math.min(100, KG))} mg SC</span> (máx 100 mg). Si tiene 75 o más: sin bolo, 0,75 mg/kg SC → <span class="v">${out(0.75*KG)} mg SC</span>.</li>
 <li>Después, traslado a un centro con ICP.</li></ul></li>
@@ -947,7 +947,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Tromboembolismo pulmonar": {
-  upd:"21/11/2026",
+  upd:"07/12/2026",
   src:"TMU, cap. 2.6 (Wells, alto riesgo, alteplasa en la tabla 2.6-3, heparina sódica, HBPM, PESI simplificado) · ERC 2025, Circunstancias especiales (TEP: heparina, EtCO2, fibrinólisis en la PCR, RCP de 60-90 min, ECPR) · Tu hoja de fármacos (heparina 1 %, noradrenalina, tenecteplasa).",
   blocks:[
    {h:"Valorar", b:`<p>Disnea súbita, dolor pleurítico, síncope, taquicardia, hipoxemia, signos de TVP${S}. Factores: cirugía o inmovilización reciente, cáncer activo, TVP o TEP previo, embarazo, estrógenos.</p>
@@ -963,7 +963,7 @@ Object.assign(CHAPTERS, {
  <li><b>Noradrenalina</b> 0,05-0,5 µg/kg/min${S} → <span class="v">${rngO(NAmLh(0.05), NAmLh(0.5))} mL/h</span>.</li>
  <li>Evita intubar si puedes: la inducción y la presión positiva pueden provocar la parada${S}.</li>
  <li><b>Fibrinólisis</b>: en el hospital, alteplasa 100 mg en 2 h; si el colapso es inminente, 0,6 mg/kg en 15 min (máximo 50 mg).</li></ul></li>
-<li><b>PCR por sospecha de TEP</b>: fibrinólisis durante la RCP y continúa la RCP <b>60-90 min</b>. El ERC no fija fármaco ni dosis; cita alteplasa 50 mg en bolo (± 50 mg a los 30 min) o 0,6-1 mg/kg (máximo 100 mg). Con lo que lleva la USVA, tenecteplasa a dosis de Codican${S}: <span class="v">${TNK(KG)} mg = ${out(TNK(KG)/5)} mL</span>. Valora la ECPR (ver ${LK("pat-pcr-en-el-adulto","PCR en el adulto")}).</li>
+<li><b>PCR por sospecha de TEP</b>: fibrinólisis durante la RCP y continúa la RCP <b>60-90 min</b>. El ERC no fija fármaco ni dosis; cita alteplasa 50 mg en bolo (± 50 mg a los 30 min) o 0,6-1 mg/kg (máximo 100 mg). La USVA no lleva tenecteplasa (07/12/2026); como referencia, a dosis de Codican${S}: <span class="v">${TNK(KG)} mg = ${out(TNK(KG)/5)} mL</span>. Valora la ECPR (ver ${LK("pat-pcr-en-el-adulto","PCR en el adulto")}).</li>
 <li><b>Estable</b>: anticoagulación en el hospital (enoxaparina 1 mg/kg cada 12 h u otra pauta).</li></ol>`},
    {h:"Monitorizar", b:`<p>TA, FC, SpO2, signos de fallo del VD (ingurgitación yugular, hipotensión), ECG. EtCO2 si está intubado.</p>`},
    {h:"Traslado", b:`<p>Alto riesgo: hospital con UCI y posibilidad de fibrinólisis, embolectomía o ECMO${S}, prealertado a través de la Sala.</p>`},
@@ -4257,7 +4257,7 @@ Object.assign(CHAPTERS, {
  },
 
  "patologias|Analgesia y antieméticos": {
-  upd:"28/11/2026",
+  upd:"07/12/2026",
   rel:["far-no-opioides", "far-morfina", "far-fentanilo", "far-ketamina", "far-antiemeticos", "far-naloxona", "pat-sedoanalgesia", "pat-nauseas-y-vomitos", "pat-distonia-aguda", "calc-flacc"],
   src:"IGESAN, Guía de trauma grave, apdos. 7.3.1.4 (escalera analgésica), 7.3.4.1-7.3.4.3 (valoración OPQRST, analgesia por EVA, ondansetrón y granisetrón) y 7.2.7.6 (ketamina) · IGESAN, RCP v.2, anexo 17.1.4 (riesgos de AINE y opioides) · IGESAN, SCA, apdo. 6.4.4 (morfina) · TMU, caps. 4.2 (no retrasar la analgesia), 4.6 y 4.12 (antieméticos, QT, obstrucción), 3.7 (distonía) y 5.4 (AINE + opioide) · Ranger Medic Handbook 2025, sec. 2, p. 55 (ketamina analgésica, reevaluación, naloxona a mano) · SVATP, tema 9 «Sedoanalgesia» (AINE en menores de 12 años) · Fichas técnicas AEMPS: Nolotil, Enantyum, Zofran y Primperan · Tu hoja de fármacos (dosis). "+S+" conocimiento clínico consolidado, no presente en los documentos. "+T+" ficha técnica.",
   blocks:[
@@ -4290,7 +4290,7 @@ Object.assign(CHAPTERS, {
 <li><b>Embarazo</b>: <span class="w">Dexketoprofeno y metamizol están contraindicados en el tercer trimestre</span>${T}. Metoclopramida: se puede usar si hace falta; evítala al final de la gestación${T}. Ondansetrón: se asocia a hendiduras bucales si se da en el primer trimestre${T}.</li>
 <li><span class="w">Ketamina: contraindicada en la preeclampsia y la eclampsia, y si una subida de TA es peligrosa.</span> Puede dar reacciones al despertar, HTA y taquicardia.</li>
 <li>Niño: dexketoprofeno y ketorolaco no se recomiendan en menores de 12 años. Dosis por peso: <a href="#s-pedpeso">Pediatría por peso</a>.</li>
-<li>En un aviso de 11/2026 la unidad no tenía ketamina (tus notas). Compruébalo en el cambio de guardia.</li></ul>`}
+<li>La USVA no lleva ketamina: se coge del hospital cuando hace falta (07/12/2026).</li></ul>`}
   ]
  }
 

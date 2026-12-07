@@ -25,7 +25,7 @@ const ctx = {console, Math, JSON, String, Number, Object, Array, Set, Map};
 vm.createContext(ctx);
 vm.runInContext("var KG = 80;\n" + DATA.map(read).join("\n") + "\n" + helpers + `
 ;this.X = {SECTIONS, TOPICS, TYPES, CODES, CHAPTERS, CALCS, DRUGS, FICHAS, HEMS, SYN, ALIAS, DU, FIXED_IDS,
-  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, FICHA_TXT, FICHA_FIELDS, USVA, USVA_NOTA, usvaDe, usvaPres, usvaStock, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
+  DRUGCAT_TYPE, DRUG_TYPE_OVERRIDE, FICHA_TXT, FICHA_FIELDS, USVA, USVA_NOTA, USVA_NO, usvaEstado, usvaDe, usvaPres, usvaStock, out, rngO, num, slug, topicId, dname, setKG: k => { KG = k; },
   mixConc, fmtDose, kgStale, HT, HT_NEXT, RITMOS, pcrNew, pcrJoin, pcrNext, pcrSummary, amioMg, KG_STALE_H, reviewState, parseES, isoDay, esDay, sanitizeHTML, textToHTML, parsePrivate, privToSection, PRIV_TEMPLATE};`, ctx, {filename: "datos"});
 const X = ctx.X;
 
@@ -391,6 +391,15 @@ t("dotación USVA: no quedan textos que la contradigan", () => {
 });
 t("dotación USVA: la ficha lo muestra y hay página propia", () => {
   yes(/h \+= usvaBox\(f\);/.test(engine) && /else if \(h === "usva"\) viewUsva\(\)/.test(engine) && engine.includes('<a href="#usva">Dotación USVA</a>'), "falta el recuadro, la ruta o el enlace");
+});
+t("0.23: lo que no va en la mochila está en el ampulario general, salvo ketamina y tenecteplasa", () => {
+  eq(Object.keys(X.USVA_NO).sort().join(","), "ketamina,tenecteplasa");
+  eq(X.usvaEstado("amiodarona"), "mochila"); eq(X.usvaEstado("noradrenalina"), "ampulario"); eq(X.usvaEstado("rocuronio"), "ampulario");
+  eq(X.usvaEstado("ketamina"), "no"); eq(X.usvaEstado("tenecteplasa"), "no");
+  yes(X.usvaPres("kcl", "Ampolla 1 M (1 mEq/mL)") && !X.usvaPres("kcl", "Ampolla 2 M (2 mEq/mL): no es la de la USVA"), "el KCl de la USVA es 1 M");
+  const all = ["data_ficha_txt.js", "data_chapters.js"].map(read).join("\n");
+  [/aviso de 11\/2026 la (USVA|unidad) no tenía/, /Crees que la USVA la lleva/, /Con lo que lleva la USVA, tenecteplasa/, /comprueba cuál lleva la unidad/, /puede ir en la nevera/]
+    .forEach(re => yes(!re.test(all), "sigue: " + re));
 });
 console.log((fail ? "✗ " : "✓ ") + ok + " pruebas bien" + (fail ? ", " + fail + " fallan" : ""));
 process.exit(fail ? 1 : 0);
